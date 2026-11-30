@@ -1,5 +1,5 @@
 {
- "fecha": "2026-11-23",
+ "fecha": "2026-11-30",
  "gsc": null,
  "adsense": null,
  "errores": [
@@ -57,6 +57,12 @@
   },
   {
    "fecha": "2026-11-23",
+   "clics": 0,
+   "impresiones": 0,
+   "ingresos": null
+  },
+  {
+   "fecha": "2026-11-30",
    "clics": 0,
    "impresiones": 0,
    "ingresos": null
