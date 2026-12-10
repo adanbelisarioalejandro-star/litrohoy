@@ -134,3 +134,13 @@ test('QC: falla si la diferencia de impuestos gasóleo A − B no cuadra con la 
   assert.match(revisar('/guias/gasoleo-b-agricola/', g(0.34157, 0.173)).fallos.join(), /no cuadra/); // tipos normales con rebaja en vigor
 });
 
+
+test('update: detecta los días sin histórico de las dos últimas semanas', async () => {
+  const { diasQueFaltan } = await import('../scripts/update.mjs');
+  const hay = new Set(['2026-12-09', '2026-12-02']);
+  const faltan = diasQueFaltan('2026-12-10', (iso) => hay.has(iso));
+  assert.equal(faltan.length, 12);
+  assert.deepEqual(faltan.slice(0, 2).map((d) => d.iso), ['2026-12-08', '2026-12-07']);
+  assert.equal(faltan[0].api, '08-12-2026');
+  assert.ok(!faltan.some((d) => hay.has(d.iso)));
+});

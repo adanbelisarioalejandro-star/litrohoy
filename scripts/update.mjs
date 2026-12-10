@@ -27,6 +27,10 @@ export function haceDias(iso, dias) {
   return { iso: d, api: d.split('-').reverse().join('-') };
 }
 
+/** Días (ISO) de los últimos `n` antes de `iso` que no tienen histórico: huecos por caídas de la API o del bot. */
+export const diasQueFaltan = (iso, existe, n = 14) =>
+  Array.from({ length: n }, (_, i) => haceDias(iso, i + 1)).filter((d) => !existe(d.iso));
+
 if (process.argv[1]?.endsWith('update.mjs')) {
   actualizar(process.argv[2] ?? null)
     .then(async (r) => {
@@ -35,6 +39,10 @@ if (process.argv[1]?.endsWith('update.mjs')) {
       const h = haceDias(r.fecha, 365);
       if (!process.argv[2] && !existsSync(`data/historico/${h.iso}.csv`))
         await actualizar(h.api).then((x) => console.log(`OK histórico ${x.fecha}`), (e) => console.error(`Aviso: sin histórico de ${h.iso}: ${e.message}`));
+      // Huecos recientes: se rellenan con el dato oficial de ese día (si falla, no bloquea)
+      if (!process.argv[2])
+        for (const d of diasQueFaltan(r.fecha, (iso) => existsSync(`data/historico/${iso}.csv`)))
+          await actualizar(d.api).then((x) => console.log(`OK hueco rellenado ${x.fecha}`), (e) => console.error(`Aviso: sin histórico de ${d.iso}: ${e.message}`));
     })
     .catch(async (e) => {
       const { aviso } = await import('./lib/aviso.mjs');

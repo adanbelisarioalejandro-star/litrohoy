@@ -1,5 +1,6 @@
 // Descarga, validación y agregación de los precios oficiales de carburantes (MITECO / Geoportal).
-export const API = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes';
+// El servicio pasó de sedeaplicaciones.minetur.gob.es (503 desde el 3-12-2026) a este dominio, con el mismo formato
+export const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes';
 
 export const CARBURANTES = {
   g95: { campo: 'Precio Gasolina 95 E5', nombre: 'Gasolina 95' },
