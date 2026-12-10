@@ -1,6 +1,9 @@
 // Descarga, validación y agregación de los precios oficiales de carburantes (MITECO / Geoportal).
-// El servicio pasó de sedeaplicaciones.minetur.gob.es (503 desde el 3-12-2026) a este dominio, con el mismo formato
-export const API = 'https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes';
+// El servicio pasó de sedeaplicaciones.minetur.gob.es (503 desde el 3-12-2026) a energia.serviciosmin.gob.es, con el mismo
+// formato, pero el nuevo no acepta conexiones desde GitHub Actions (EE. UU.). Se prueban los dos, en este orden.
+export const APIS = ['https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes',
+  'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes'];
+export const API = APIS[0];
 
 export const CARBURANTES = {
   g95: { campo: 'Precio Gasolina 95 E5', nombre: 'Gasolina 95' },
@@ -20,7 +23,15 @@ const num = (s) => (s ? Number(String(s).replace(',', '.')) : null);
 
 /** Descarga con reintentos. fecha: 'DD-MM-YYYY' para el histórico, o null para hoy. */
 export async function descargar(fecha = null, intentos = 3) {
-  const url = fecha ? `${API}/EstacionesTerrestresHist/${fecha}` : `${API}/EstacionesTerrestres/`;
+  const errores = [];
+  for (const api of APIS) {
+    try { return await descargarDe(api, fecha, intentos); } catch (e) { errores.push(e.message); }
+  }
+  throw new Error(errores.join(' | '));
+}
+
+async function descargarDe(api, fecha, intentos) {
+  const url = fecha ? `${api}/EstacionesTerrestresHist/${fecha}` : `${api}/EstacionesTerrestres/`;
   let ultimo;
   for (let i = 1; i <= intentos; i++) {
     try {
