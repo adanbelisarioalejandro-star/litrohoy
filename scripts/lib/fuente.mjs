@@ -32,7 +32,9 @@ export async function descargar(fecha = null, intentos = 3) {
       if (i < intentos) await new Promise((res) => setTimeout(res, 5000 * i));
     }
   }
-  throw new Error(`No se pudo descargar ${url}: ${ultimo?.message}`);
+  // fetch solo dice "fetch failed": la causa de red (ECONNRESET, ETIMEDOUT, certificado...) va en cause
+  const causa = ultimo?.cause ? ` (${ultimo.cause.code ?? ''} ${ultimo.cause.message ?? ''})`.replace('( ', '(') : '';
+  throw new Error(`No se pudo descargar ${url}: ${ultimo?.message}${causa}`);
 }
 
 /** Comprueba que la fuente mantiene el formato esperado. Lanza FormatoError con el detalle. */
