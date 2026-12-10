@@ -1,0 +1,15 @@
+# Temporal: diagnóstico de conectividad con la API del Ministerio desde GitHub Actions (se borra después)
+name: diag
+on: workflow_dispatch
+permissions: {}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -s ifconfig.io/country_code || true
+          for u in https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes/Listados/Provincias/ \
+                   https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/Listados/Provincias/ \
+                   https://geoportalgasolineras.es/ ; do
+            curl -4 -s -o /dev/null -m 60 --connect-timeout 45 -w "%{http_code} %{time_connect}s $u\n" "$u" || echo "FALLA $u"
+          done
