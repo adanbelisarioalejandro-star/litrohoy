@@ -1,0 +1,23 @@
+# Temporal: ¿responde el Ministerio a través del Worker cuando lo llama GitHub Actions? (se borra después)
+name: diag
+on: workflow_dispatch
+permissions: {}
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          PROXY_URL: ${{ vars.PROXY_URL }}
+          PROXY_CLAVE: ${{ secrets.PROXY_CLAVE }}
+        run: |
+          node -e "
+          (async () => {
+            for (const ruta of ['EstacionesTerrestres/', 'EstacionesTerrestresHist/01-12-2026']) {
+              const t0 = Date.now();
+              try {
+                const r = await fetch(process.env.PROXY_URL + '/' + ruta, { headers: { 'x-clave': process.env.PROXY_CLAVE }, signal: AbortSignal.timeout(180000) });
+                const txt = await r.text(); let n = '-'; try { n = JSON.parse(txt).ListaEESSPrecio.length; } catch {}
+                console.log('RESULTADO', ruta, 'HTTP', r.status, 'colo', r.headers.get('x-colo'), 'estaciones', n, (Date.now() - t0) + 'ms', r.ok ? '' : txt.slice(0, 200));
+              } catch (e) { console.log('RESULTADO', ruta, 'FALLA', e.message, e.cause?.code ?? ''); }
+            }
+          })();"
