@@ -31,7 +31,7 @@ Hecho (11-12-2026): propiedad de tipo **Dominio** `litrohoy.com` verificada con 
 
 ## 5. AdSense (cuando el sitio lleve unas semanas publicado con dominio)
 1. Regístrate en https://adsense.google.com, añade el sitio `litrohoy.com` y verifica la cuenta de Google con la verificación en dos pasos.
-2. Copia tu ID de editor (`ca-pub-…`) en la variable `PUBLIC_ADSENSE_ID` (Variables de Actions, no es secreto). En el siguiente despliegue se cargan solos el código de AdSense y `ads.txt`.
+2. Hecho (11-12-2026): `PUBLIC_ADSENSE_ID` definida; el código de AdSense y `https://litrohoy.com/ads.txt` ya se publican.
 3. En AdSense: `Privacidad y mensajes → Reglamentos europeos` → crea y **publica** el mensaje de consentimiento (CMP de Google, certificada TCF). Es obligatorio para el tráfico de la UE.
 4. Pide la revisión del sitio en AdSense.
 5. Cuando te aprueben: `Anuncios → Por bloque de anuncios → Anuncios de display` (adaptable) y copia el ID del bloque en la variable `PUBLIC_ADSENSE_SLOT`.
