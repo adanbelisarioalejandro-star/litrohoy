@@ -17,7 +17,7 @@ jobs:
               try {
                 const r = await fetch(process.env.PROXY_URL + '/' + ruta, { headers: { 'x-clave': process.env.PROXY_CLAVE }, signal: AbortSignal.timeout(180000) });
                 const txt = await r.text(); let n = '-'; try { n = JSON.parse(txt).ListaEESSPrecio.length; } catch {}
-                console.log('RESULTADO', ruta, 'HTTP', r.status, 'colo', r.headers.get('x-colo'), 'estaciones', n, (Date.now() - t0) + 'ms', r.ok ? '' : txt.slice(0, 200));
+                console.log('RESULTADO', ruta, 'HTTP', r.status, 'colo', r.headers.get('x-colo'), 'placement', r.headers.get('cf-placement'), 'estaciones', n, (Date.now() - t0) + 'ms', r.ok ? '' : txt.slice(0, 200));
               } catch (e) { console.log('RESULTADO', ruta, 'FALLA', e.message, e.cause?.code ?? ''); }
             }
           })();"
