@@ -12,17 +12,12 @@ Cada paso que cueste dinero o cree una cuenta necesita tu decisión. Nunca pegue
    ```
 4. Activa Pages con Actions: `Settings → Pages → Build and deployment → Source: GitHub Actions` (https://github.com/TU_USUARIO/litrohoy/settings/pages).
 5. Lanza el bot por primera vez: `Actions → bot → Run workflow` (marca "semanal"). Desde ahí se ejecuta solo cada día.
-   **Vista previa gratis (activa desde el 16-11-2026):** https://adanbelisarioalejandro-star.github.io/litrohoy/ con las variables `SITE_URL=https://adanbelisarioalejandro-star.github.io` y `BASE_PATH=/litrohoy`. Todas sus páginas llevan `noindex` para que Google no la indexe todavía.
+   Vista previa en github.io: retirada el 11-12-2026 (ahora redirige a https://litrohoy.com/).
 
-## 2. Dominio propio (DE PAGO: unos 10-12 € al año, necesita tu OK)
-AdSense exige un sitio propio; los subdominios `*.github.io` no suelen aprobarse. Propuesta: **litrohoy.com** (libre el 16-11-2026).
-1. Cómpralo en el registrador que prefieras (por ejemplo, Cloudflare Registrar: https://dash.cloudflare.com/?to=/:account/domains/register). Confirma el precio de compra **y el de renovación** antes de pagar, desactiva extras de pago y activa la verificación en dos pasos.
-2. En la gestión de DNS del dominio crea:
-   - 4 registros `A` para `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - 1 `CNAME` para `www`: `TU_USUARIO.github.io`
-3. En `Settings → Pages → Custom domain` escribe `litrohoy.com`, guarda y marca **Enforce HTTPS** cuando aparezca.
-4. Verifica el dominio en GitHub para evitar suplantaciones: https://github.com/settings/pages → "Add a domain".
-5. En `Settings → Secrets and variables → Actions → Variables`: cambia `SITE_URL` a `https://litrohoy.com` y **borra `BASE_PATH`** (quita la vista previa y el `noindex`).
+## 2. Dominio propio
+Hecho (11-12-2026). **litrohoy.com** comprado en Cloudflare. En el DNS de Cloudflare, todos en «DNS only» (nube gris): 4 `A` y 4 `AAAA` para `@` con las IP de GitHub Pages, y `CNAME` `www` → `adanbelisarioalejandro-star.github.io`. En GitHub Pages: dominio `litrohoy.com`, certificado emitido y **Enforce HTTPS** activo; `SITE_URL=https://litrohoy.com` y `BASE_PATH` borrada (sin `noindex`). www y github.io redirigen a https://litrohoy.com/.
+- Falta: verificar el dominio en https://github.com/settings/pages («Add a domain», registro TXT `_github-pages-challenge-…` en Cloudflare) para que nadie más pueda usarlo en GitHub Pages.
+- Activa la verificación en dos pasos en Cloudflare y revisa que la renovación automática del dominio está activa.
 
 ## 3. Datos legales (personales: solo tú)
 Hecho (18-11-2026). Los datos del titular están en las variables del repositorio `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO` y `TITULAR_CORREO` (`Settings → Secrets and variables → Actions → Variables`) y se insertan al compilar; no están en el código. Para cambiarlos, edita la variable y lanza el bot. Si falta alguna, el control de calidad bloquea la publicación.
