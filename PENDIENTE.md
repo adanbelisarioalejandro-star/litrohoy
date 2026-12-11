@@ -16,16 +16,15 @@ Cada paso que cueste dinero o cree una cuenta necesita tu decisión. Nunca pegue
 
 ## 2. Dominio propio
 Hecho (11-12-2026). **litrohoy.com** comprado en Cloudflare. En el DNS de Cloudflare, todos en «DNS only» (nube gris): 4 `A` y 4 `AAAA` para `@` con las IP de GitHub Pages, y `CNAME` `www` → `adanbelisarioalejandro-star.github.io`. En GitHub Pages: dominio `litrohoy.com`, certificado emitido y **Enforce HTTPS** activo; `SITE_URL=https://litrohoy.com` y `BASE_PATH` borrada (sin `noindex`). www y github.io redirigen a https://litrohoy.com/.
-- Falta: verificar el dominio en https://github.com/settings/pages («Add a domain», registro TXT `_github-pages-challenge-…` en Cloudflare) para que nadie más pueda usarlo en GitHub Pages.
-- Activa la verificación en dos pasos en Cloudflare y revisa que la renovación automática del dominio está activa.
+Dominio verificado en GitHub (registro TXT `_github-pages-challenge-…` en Cloudflare), así nadie más puede usarlo en GitHub Pages. Renovación automática del dominio activada en Cloudflare.
+- Si aún no la tienes, activa la verificación en dos pasos en Cloudflare.
 
 ## 3. Datos legales (personales: solo tú)
 Hecho (18-11-2026). Los datos del titular están en las variables del repositorio `TITULAR_NOMBRE`, `TITULAR_NIF`, `TITULAR_DOMICILIO` y `TITULAR_CORREO` (`Settings → Secrets and variables → Actions → Variables`) y se insertan al compilar; no están en el código. Para cambiarlos, edita la variable y lanza el bot. Si falta alguna, el control de calidad bloquea la publicación.
 
 ## 4. Search Console (gratis)
-1. Añade la propiedad de tipo **Dominio** `litrohoy.com` en https://search.google.com/search-console y verifícala con el registro TXT que te indique.
-2. Envía el sitemap: `Sitemaps → https://litrohoy.com/sitemap.xml`.
-3. Opcional, para que el bot mida visitas (**solo lectura**, necesita tu OK porque conecta servicios):
+Hecho (11-12-2026): propiedad de tipo **Dominio** `litrohoy.com` verificada con un registro TXT en Cloudflare, sitemap `https://litrohoy.com/sitemap.xml` enviado y la portada en cola de indexación.
+- Pendiente, opcional, para que el bot mida visitas (**solo lectura**, necesita tu OK porque conecta servicios):
    - En https://console.cloud.google.com crea un proyecto, activa "Google Search Console API" y crea una cuenta de servicio **sin roles**. Descarga su clave JSON. Si Google Cloud te pide tarjeta, para y avísame.
    - En Search Console: `Configuración → Usuarios y permisos → Añadir usuario` con el correo de la cuenta de servicio y permiso **Restringido**.
    - En GitHub, `Settings → Secrets and variables → Actions → Secrets`: `GSC_CREDENTIALS` = contenido del JSON, `GSC_SITE` = `sc-domain:litrohoy.com`. Borra el JSON de tu ordenador después.
