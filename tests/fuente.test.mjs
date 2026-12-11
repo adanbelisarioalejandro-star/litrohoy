@@ -61,3 +61,20 @@ test('actualizar rechaza datos con formato roto', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'upd-'));
   await assert.rejects(actualizar(null, dir, rawCon([estacionRaw(1)])), FormatoError);
 });
+
+test('descargar: primero el Worker (con su clave) y, si falla, los dominios del Ministerio', async () => {
+  const { descargar, APIS } = await import('../scripts/lib/fuente.mjs');
+  const pedidas = [], original = globalThis.fetch;
+  process.env.PROXY_URL = 'https://proxy.example/'; process.env.PROXY_CLAVE = 'k';
+  globalThis.fetch = async (url, o) => {
+    pedidas.push([String(url), o.headers['x-clave'] ?? null]);
+    if (String(url).startsWith('https://proxy.example')) return new Response('', { status: 522 });
+    return Response.json({ ok: true });
+  };
+  try {
+    assert.deepEqual(await descargar(null, 1), { ok: true });
+    assert.deepEqual(pedidas, [['https://proxy.example/EstacionesTerrestres/', 'k'], [`${APIS[0]}/EstacionesTerrestres/`, null]]);
+  } finally {
+    globalThis.fetch = original; delete process.env.PROXY_URL; delete process.env.PROXY_CLAVE;
+  }
+});

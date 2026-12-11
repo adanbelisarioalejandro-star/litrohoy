@@ -1,6 +1,7 @@
 // Descarga, validación y agregación de los precios oficiales de carburantes (MITECO / Geoportal).
 // El servicio pasó de sedeaplicaciones.minetur.gob.es (503 desde el 3-12-2026) a energia.serviciosmin.gob.es, con el mismo
-// formato, pero el nuevo no acepta conexiones desde GitHub Actions (EE. UU.). Se prueban los dos, en este orden.
+// formato, pero el nuevo no acepta conexiones desde GitHub Actions (EE. UU.). Por eso el bot llama primero al Worker de
+// Cloudflare fijado en Madrid (cloudflare/worker.js; PROXY_URL y PROXY_CLAVE en GitHub) y, si falla, a los dos dominios.
 export const APIS = ['https://energia.serviciosmin.gob.es/ServiciosRestCarburantes/PreciosCarburantes',
   'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes'];
 export const API = APIS[0];
@@ -23,19 +24,21 @@ const num = (s) => (s ? Number(String(s).replace(',', '.')) : null);
 
 /** Descarga con reintentos. fecha: 'DD-MM-YYYY' para el histórico, o null para hoy. */
 export async function descargar(fecha = null, intentos = 3) {
+  const { PROXY_URL: proxy, PROXY_CLAVE: clave } = process.env;
+  const fuentes = [...(proxy && clave ? [{ api: proxy.replace(/\/+$/, ''), cabeceras: { 'x-clave': clave } }] : []), ...APIS.map((api) => ({ api }))];
   const errores = [];
-  for (const api of APIS) {
-    try { return await descargarDe(api, fecha, intentos); } catch (e) { errores.push(e.message); }
+  for (const { api, cabeceras } of fuentes) {
+    try { return await descargarDe(api, fecha, intentos, cabeceras); } catch (e) { errores.push(e.message); }
   }
   throw new Error(errores.join(' | '));
 }
 
-async function descargarDe(api, fecha, intentos) {
+async function descargarDe(api, fecha, intentos, cabeceras = {}) {
   const url = fecha ? `${api}/EstacionesTerrestresHist/${fecha}` : `${api}/EstacionesTerrestres/`;
   let ultimo;
   for (let i = 1; i <= intentos; i++) {
     try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(180_000), headers: { Accept: 'application/json' } });
+      const r = await fetch(url, { signal: AbortSignal.timeout(180_000), headers: { Accept: 'application/json', ...cabeceras } });
       if (!r.ok) throw new Error(`HTTP ${r.status} en ${url}`);
       return await r.json();
     } catch (e) {

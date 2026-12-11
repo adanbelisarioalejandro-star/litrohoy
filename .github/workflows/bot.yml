@@ -61,6 +61,10 @@ jobs:
           if [ "$(date -u +%u)" = "1" ] || [ "${{ inputs.semanal }}" = "true" ]; then echo "si=true" >> "$GITHUB_OUTPUT"; else echo "si=false" >> "$GITHUB_OUTPUT"; fi
 
       - name: 1. Actualizar datos oficiales
+        env:
+          # el Ministerio solo acepta conexiones desde España: se pasa por el Worker de Cloudflare fijado en Madrid
+          PROXY_URL: ${{ vars.PROXY_URL }}
+          PROXY_CLAVE: ${{ secrets.PROXY_CLAVE }}
         run: node scripts/update.mjs
 
       - name: Comprobar tipos fiscales vigentes (data/fiscalidad.json)
