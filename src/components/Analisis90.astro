@@ -1,0 +1,29 @@
+---
+// "Lo que dicen los últimos 90 días": mínimos y máximos, días por debajo de la zona de referencia y día de la semana.
+// Cada frase sale de la serie oficial de esta zona; sin datos suficientes no se pinta nada.
+import { analizar, DIAS_SEMANA } from '../lib/analisis.mjs';
+import { eur, num, ultimosDias, NOMBRE } from '../lib/datos.mjs';
+interface Props { zona: string; ref: string; series: { f: string; serie: [string, number][]; ref: [string, number][] }[] }
+const { zona, ref, series } = Astro.props;
+const filas = series.map((s) => ({ f: s.f, a: analizar(ultimosDias(s.serie, 90), ultimosDias(s.ref, 90)) })).filter((x) => x.a);
+const dm = (iso: string) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const cent = (x: number) => x.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const delCarburante = (f: string) => (f === 'ga' ? 'del gasóleo A' : f === 'g95' ? 'de la gasolina 95' : `de ${NOMBRE[f].toLowerCase()}`);
+const p = filas[0];
+const conRef = filas.some((x) => x.a.comunes > 0);
+---
+{p && <section class="analisis">
+  <h2>Lo que dicen los últimos 90 días en {zona}</h2>
+  <ul>
+    <li>El precio medio {delCarburante(p.f)} ha estado entre <strong>{eur(p.a.min[1])}/l</strong> (el {dm(p.a.min[0])}) y <strong>{eur(p.a.max[1])}/l</strong> (el {dm(p.a.max[0])}), una diferencia de {cent((p.a.max[1] - p.a.min[1]) * 100)} céntimos por litro.</li>
+    {p.a.comunes > 0 && <li>{p.a.bajo === 0 ? `No ha estado por debajo de la media de ${ref} ninguno de los ${num(p.a.comunes)} días con datos` : p.a.bajo === p.a.comunes ? `Ha estado por debajo de la media de ${ref} los ${num(p.a.comunes)} días con datos` : `Ha estado por debajo de la media de ${ref} ${num(p.a.bajo)} de los ${num(p.a.comunes)} días con datos`}{p.a.difMedia != null && Math.abs(p.a.difMedia) >= 0.05 ? `, con una diferencia media de ${cent(Math.abs(p.a.difMedia))} céntimos por litro ${p.a.difMedia < 0 ? 'a su favor' : 'en su contra'}.` : '.'}</li>}
+    {p.a.semana && (p.a.semana.claro
+      ? <li>Por días de la semana, el más barato ha sido de media el <strong>{DIAS_SEMANA[p.a.semana.mejor]}</strong> y el más caro el {DIAS_SEMANA[p.a.semana.peor]}, aunque la diferencia es de solo {cent(p.a.semana.rango)} céntimos por litro: elegir gasolinera ahorra más que elegir día.</li>
+      : <li>No hay un día de la semana claramente más barato: entre el mejor y el peor hay menos de {cent(0.2)} céntimos por litro.</li>)}
+  </ul>
+  {filas.length > 1 && <div class="tabla"><table>
+    <thead><tr><th>Carburante</th><th class="n">Mínimo (90 días)</th><th class="n">Máximo (90 días)</th>{conRef && <th class="n">Días por debajo de {ref}</th>}</tr></thead>
+    <tbody>{filas.map(({ f, a }) => <tr><td>{NOMBRE[f]}</td><td class="n">{eur(a.min[1])} <small>({dm(a.min[0])})</small></td><td class="n">{eur(a.max[1])} <small>({dm(a.max[0])})</small></td>{conRef && <td class="n">{a.comunes ? `${num(a.bajo)} de ${num(a.comunes)}` : '—'}</td>}</tr>)}</tbody>
+  </table></div>}
+  <p><small>Precio medio diario de las gasolineras de {zona} según el histórico oficial del Ministerio. El día de la semana se calcula frente a la media de su propia semana, para quitar el efecto de las subidas y bajadas generales.</small></p>
+</section>}
