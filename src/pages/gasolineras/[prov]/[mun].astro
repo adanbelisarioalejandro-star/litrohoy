@@ -7,6 +7,7 @@ import TablaEstaciones from '../../../components/TablaEstaciones.astro';
 import Calculadora from '../../../components/Calculadora.astro';
 import Anuncio from '../../../components/Anuncio.astro';
 import Mapa from '../../../components/Mapa.astro';
+import Analisis90 from '../../../components/Analisis90.astro';
 import { num, municipiosPublicados, munPorId, provPorId, ccaaPorId, municipios, serieMunicipio, serieProvincia, ultimosDias,
   variacion, eur, pct, comparar, tendencia, titulo, direccion, fechaLarga, FECHA, NOMBRE } from '../../../lib/datos.mjs';
 
@@ -71,6 +72,8 @@ const jsonld = [{
     series={[{ nombre: m.nombre, puntos: ultimosDias(sGa, 90) }, { nombre: `Media de ${ref}`, puntos: ultimosDias(serieProvincia(p.id, 'ga'), 90) }]} />}
   {sG95.length > 1 && <Grafico titulo={`Gasolina 95: ${m.nombre} frente a la media de ${ref}, últimos 90 días`}
     series={[{ nombre: m.nombre, puntos: ultimosDias(sG95, 90) }, { nombre: `Media de ${ref}`, puntos: ultimosDias(serieProvincia(p.id, 'g95'), 90) }]} />}
+
+  <Analisis90 zona={m.nombre} ref={ref} series={[principal, principal === 'ga' ? 'g95' : 'ga'].filter((f) => s[f]).map((f) => ({ f, serie: serieMunicipio(m.id, f), ref: serieProvincia(p.id, f) }))} />
 
   <Calculadora stats={s} zona={m.nombre} />
   <Anuncio />

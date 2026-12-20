@@ -6,6 +6,7 @@ import Grafico from '../../../components/Grafico.astro';
 import TablaEstaciones from '../../../components/TablaEstaciones.astro';
 import Calculadora from '../../../components/Calculadora.astro';
 import Anuncio from '../../../components/Anuncio.astro';
+import Analisis90 from '../../../components/Analisis90.astro';
 import { num, provincias, ccaaPorId, municipios, nacional, serieProvincia, serieNacional, variacion, eur, pct, comparar,
   tendencia, fechaLarga, FECHA, NOMBRE, europa, FRONTERA_PT } from '../../../lib/datos.mjs';
 const pt = europa && FRONTERA_PT.includes(Astro.props.id ?? '') ? europa.serie.at(-1) : null;
@@ -53,6 +54,8 @@ const description = `Gasolineras más baratas de ${p.nombre}: diésel a ${eur(s.
   <Grafico titulo={`Gasóleo A en ${p.nombre} frente a la media de España`} series={[{ nombre: p.nombre, puntos: serieProvincia(p.id, 'ga') }, { nombre: 'España', puntos: serieNacional('ga') }]} />
   <Grafico titulo={`Gasolina 95 en ${p.nombre} frente a la media de España`} series={[{ nombre: p.nombre, puntos: serieProvincia(p.id, 'g95') }, { nombre: 'España', puntos: serieNacional('g95') }]} />
   <p><small>Puntos mensuales para los meses antiguos y diarios para los últimos 90 días.</small></p>
+
+  <Analisis90 zona={p.nombre} ref="España" series={['ga', 'g95'].filter((f) => s[f]).map((f) => ({ f, serie: serieProvincia(p.id, f), ref: serieNacional(f) }))} />
 
   <Calculadora stats={s} zona={p.nombre} />
 
