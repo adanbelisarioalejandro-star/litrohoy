@@ -15,6 +15,8 @@ const actual = json(`${D}/actual.json`, null);
 if (!actual) throw new Error(`Falta ${D}/actual.json: ejecuta "npm run update"`);
 export const FECHA = actual.fecha;
 export const ACTUALIZADO = actual.actualizado;
+/** 'historico' si la consulta del día llegó vacía y la foto es el último día completo del histórico oficial. */
+export const ORIGEN = actual.origen ?? 'directo';
 export const estaciones = actual.estaciones;
 
 // Criterios del control de calidad (los usan también qc.mjs y expand.mjs)
