@@ -99,3 +99,22 @@ test('informe semanal: uno por semana ISO y datos congelables', async () => {
   assert.deepEqual(JSON.parse(JSON.stringify(inf)), inf); // se puede guardar en JSON sin perder nada
   assert.ok(inf.provs.ga.every((x, i, a) => !i || a[i - 1].v >= x.v));
 });
+
+test('análisis de 90 días: mínimos, días bajo la referencia y día de la semana solo con datos suficientes', async () => {
+  const { analizar, MIN_DIAS_ANALISIS } = await import('../src/lib/analisis.mjs');
+  const dia = (i) => new Date(Date.UTC(2026, 8, 21 + i)).toISOString().slice(0, 10); // 21-09-2026 es lunes
+  // los sábados 1 céntimo más barato; el resto del tiempo, 1,500 €; la referencia, 1,505 €
+  const serie = Array.from({ length: 90 }, (_, i) => [dia(i), new Date(dia(i) + 'T12:00:00Z').getUTCDay() === 6 ? 1.49 : 1.5]);
+  const ref = serie.map(([d]) => [d, 1.505]);
+  const a = analizar(serie, ref);
+  assert.equal(a.min[1], 1.49); assert.equal(a.max[1], 1.5);
+  assert.equal(a.bajo, 90); assert.equal(a.comunes, 90);
+  assert.equal(a.semana.mejor, 6); assert.ok(a.semana.claro);
+  assert.equal(analizar(serie.slice(0, MIN_DIAS_ANALISIS - 1), ref), null);
+  // sin semanas suficientes no se habla de días de la semana; contra sí misma no se compara
+  const corta = analizar(serie.slice(0, 40), serie.slice(0, 40));
+  assert.equal(corta.semana, null); assert.equal(corta.comunes, 0);
+  // diferencias de menos de 0,2 céntimos: no hay día claramente más barato
+  const plana = analizar(serie.map(([d, v]) => [d, v === 1.49 ? 1.499 : 1.5]), ref);
+  assert.equal(plana.semana.claro, false);
+});
