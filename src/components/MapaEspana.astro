@@ -1,0 +1,36 @@
+---
+// Mapa de España dibujado con las propias gasolineras: cada punto agrupa las de una zona de unos 12 km y se colorea según
+// su precio medio de gasóleo A frente a la media nacional. SVG en el build: sin JS ni teselas.
+import { estaciones, nacional, media, eur } from '../lib/datos.mjs';
+const PASO = 0.115, KX = Math.cos(40 * Math.PI / 180), ref = nacional.stats.ga.media;
+const LIMITES = [-0.06, -0.02, 0.02, 0.06]; // €/l respecto a la media
+const canarias = (e) => e.lat < 30;
+const celdas = new Map();
+for (const e of estaciones) {
+  if (!e.ga || !e.lat || !e.lon) continue;
+  // Canarias, en un recuadro bajo la península (misma escala)
+  const x = (e.lon + (canarias(e) ? 7.9 : 0)) * KX, y = -(e.lat + (canarias(e) ? 5.9 : 0));
+  const fila = Math.round(y / PASO), col = Math.round(x / PASO - (fila & 1) / 2);
+  const k = `${col},${fila}`;
+  if (!celdas.has(k)) celdas.set(k, { x: col + (fila & 1) / 2, y: fila, can: canarias(e), p: [] });
+  celdas.get(k).p.push(e.ga);
+}
+const puntos = [...celdas.values()].filter((c) => c.x > -75 && c.x < 32 && c.y < -285 && c.y > -384);
+const x0 = Math.min(...puntos.map((p) => p.x)) - 1, y0 = Math.min(...puntos.map((p) => p.y)) - 1;
+const W = Math.max(...puntos.map((p) => p.x)) - x0 + 1, H = Math.max(...puntos.map((p) => p.y)) - y0 + 1;
+const can = puntos.filter((p) => p.can), m = (f, k) => Math[f](...can.map((p) => p[k]));
+const marco = can.length ? `M${m('min', 'x') - x0 - 0.6} ${m('min', 'y') - y0 - 2}H${m('max', 'x') - x0 + 2}V${m('max', 'y') - y0 + 0.6}` : '';
+const grupos = LIMITES.map(() => '').concat('');
+for (const c of puntos) {
+  const d = media(c.p) - ref, i = LIMITES.findIndex((l) => d < l);
+  grupos[i < 0 ? 4 : i] += `M${+(c.x - x0).toFixed(1)} ${c.y - y0}h0`;
+}
+---
+<figure class="mapa-es">
+  <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Mapa de España con el precio del diésel por zonas frente a la media nacional (${eur(ref)} por litro)`}>
+    <path class="marco" d={marco} />
+    {grupos.map((d, i) => <path class={`z${i}`} d={d} />)}
+  </svg>
+  <figcaption><span>Diésel frente a la media ({eur(ref)})</span>
+    <span class="mapa-ley"><span>más barato</span>{[0, 1, 2, 3, 4].map((i) => <i class={`z${i}`} />)}<span>más caro</span></span></figcaption>
+</figure>

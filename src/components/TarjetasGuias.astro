@@ -1,0 +1,5 @@
+---
+import { GUIAS } from '../lib/guias.mjs';
+const { max = GUIAS.length } = Astro.props;
+---
+<ul class="tarjetas">{GUIAS.slice(0, max).map((g) => <li class="tarjeta"><span class={`tema ${g.tema.toLowerCase()}`}>{g.tema}</span><a href={`/guias/${g.slug}/`}>{g.titulo}</a><p>{g.descripcion}</p></li>)}</ul>

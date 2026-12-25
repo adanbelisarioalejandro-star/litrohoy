@@ -1,0 +1,8 @@
+---
+// Minigráfico de tendencia (decorativo: la variación va escrita al lado).
+interface Props { puntos: [string, number][] }
+const v = Astro.props.puntos.map((p) => p[1]);
+const min = Math.min(...v), alto = Math.max(...v) - min || 1;
+const d = v.map((y, i) => `${i ? 'L' : 'M'}${((i / (v.length - 1)) * 100).toFixed(1)} ${(26 - ((y - min) / alto) * 24).toFixed(1)}`).join('');
+---
+{v.length > 1 && <svg class="chispa" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><path class="rel" d={`${d}V28H0Z`} /><path class="lin" d={d} /></svg>}

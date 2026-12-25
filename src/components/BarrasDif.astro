@@ -1,0 +1,12 @@
+---
+// Lista con el precio y una barra que mide la diferencia con la media de España, en céntimos por litro.
+import { eur, num } from '../lib/datos.mjs';
+interface Props { filas: { nombre: string; url: string; precio: number }[]; media: number }
+const { filas, media } = Astro.props;
+const con = filas.map((f) => ({ ...f, dif: (f.precio - media) * 100 }));
+const max = Math.max(...con.map((f) => Math.abs(f.dif)), 0.1);
+---
+<ol class="barras">{con.map((f) => <li>
+  <a href={f.url}>{f.nombre}</a><strong>{eur(f.precio)}</strong>
+  <span class="barra" aria-hidden="true"><i class={f.dif > 0 ? 'mas' : 'menos'} style={`width:${((Math.abs(f.dif) / max) * 50).toFixed(1)}%`} /></span>
+  <small>{f.dif > 0 ? '+' : ''}{num(f.dif, 1)} cént.</small></li>)}</ol>

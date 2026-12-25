@@ -104,3 +104,8 @@ Evalué 5 nichos con datos públicos y gratuitos (puntuación de 1 a 5; valor pu
 - **La respuesta antes que el texto**: en municipio y provincia, lo primero es la gasolinera más barata con precio, horario y «Cómo llegar».
 - **Guía de autopistas**: clasifica por la dirección oficial y compara cada gasolinera con la media de su provincia (mismo método que la guía de marcas). La A- de dos cifras incluye alguna autonómica (A-92), por eso no se llaman «del Estado».
 - **Modo oscuro** según el sistema, sin botón ni almacenamiento: no hay nada que guardar ni que declarar en Cookies.
+
+## 13. Rediseño visual (25-12-2026)
+- El usuario veía la web igual tras las mejoras de la sección 12: faltaba identidad visual, no solo funciones. Referencia elegida: el tótem de precios de una gasolinera (fondo oscuro y cifras amarillas).
+- El mapa de la portada sale de las coordenadas y precios oficiales del día; no es una ilustración. Canarias va en un recuadro.
+- Las fuentes se sirven desde el propio dominio para no enviar la IP del visitante a Google Fonts.

@@ -4,7 +4,7 @@ interface Serie { nombre: string; puntos: [string, number][] }
 interface Props { series: Serie[]; titulo: string }
 const { series: todas, titulo } = Astro.props;
 const series = todas.filter((s) => s.puntos.length > 1);
-const COLORES = ['var(--ok)', 'var(--marca2)', 'var(--azul)', 'var(--violeta)'];
+const COLORES = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)'];
 const W = 640, H = 260, L = 58, R = 12, T = 14, B = 30;
 const t = (d: string) => new Date(d + 'T00:00:00Z').getTime();
 const xs = series.flatMap((s) => s.puntos.map((p) => t(p[0])));
@@ -25,11 +25,12 @@ const path = (s: Serie) => s.puntos.map((p, i) => `${i ? 'L' : 'M'}${X(t(p[0])).
 const resumen = series.map((s) => `${s.nombre}: de ${s.puntos[0][1].toFixed(3)} € a ${s.puntos.at(-1)![1].toFixed(3)} €`).join('; ');
 ---
 {series.length > 0 && (
-  <figure>
-    <svg class="graf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${titulo}. ${resumen}`}>
+  <figure class="grafico">
+    <svg class="graf" viewBox={`0 0 ${W} ${H}`} data-eje={[L, W - R, x0, x1, T, H - B, y0, y1].join(' ')} role="img" aria-label={`${titulo}. ${resumen}`}>
       {ticksY.map((v) => (<g><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text x={L - 6} y={Y(v) + 4} text-anchor="end">{v.toFixed(paso < 0.01 ? 3 : 2).replace('.', ',')}</text></g>))}
       {ticksX.map((v, i) => (<text x={X(v)} y={H - 8} class={i % 2 ? 'xm' : undefined} text-anchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>{fmt(v)}</text>))}
-      {series.map((s, i) => (<path d={path(s)} fill="none" style={`stroke:${COLORES[i % 4]}`} stroke-width="2.2" stroke-linejoin="round" />))}
+      {series.map((s, i) => (<path d={path(s)} fill="none" class="serie" data-n={s.nombre} style={`stroke:${COLORES[i % 4]}`} stroke-width="2.2" stroke-linejoin="round" />))}
+      <line class="guia-x" y1={T} y2={H - B} />
     </svg>
     <figcaption>
       <span>{titulo} (€/litro)</span>
@@ -38,3 +39,30 @@ const resumen = series.map((s) => `${s.nombre}: de ${s.puntos[0][1].toFixed(3)} 
     </figcaption>
   </figure>
 )}
+
+<script>
+  // Al pasar el ratón o el dedo: fecha y precio del punto más cercano. Los valores se leen del propio trazado (sin duplicar datos).
+  document.querySelectorAll<SVGSVGElement>('svg.graf').forEach((svg) => {
+    const [xa, xb, t0, t1, ya, yb, v0, v1] = svg.dataset.eje!.split(' ').map(Number);
+    const guia = svg.querySelector<SVGLineElement>('.guia-x')!, caja = document.createElement('div');
+    caja.className = 'lectura'; caja.hidden = true; caja.setAttribute('aria-hidden', 'true'); svg.after(caja);
+    let series: { n: string; color: string; pts: number[][] }[] | undefined;
+    const leer = () => (series ??= [...svg.querySelectorAll<SVGPathElement>('.serie')].map((p) => ({ n: p.dataset.n!, color: p.style.stroke, pts: p.getAttribute('d')!.slice(1).split('L').map((c) => c.split(',').map(Number)) })));
+    const mover = (e: PointerEvent) => {
+      const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * svg.viewBox.baseVal.width;
+      const cerca = leer().map((s) => ({ ...s, p: s.pts.reduce((a, b) => (Math.abs(b[0] - x) < Math.abs(a[0] - x) ? b : a)) }));
+      const px = cerca[0].p[0], fecha = new Date(Math.round((t0 + ((px - xa) / (xb - xa)) * (t1 - t0)) / 864e5) * 864e5);
+      guia.setAttribute('x1', String(px)); guia.setAttribute('x2', String(px)); guia.style.visibility = 'visible';
+      caja.replaceChildren(fecha.toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), ...cerca.flatMap((s) => {
+        const i = document.createElement('i'); i.style.background = s.color;
+        return [document.createElement('br'), i, `${s.n}: ${(v0 + ((yb - s.p[1]) / (yb - ya)) * (v1 - v0)).toFixed(3).replace('.', ',')} €`];
+      }));
+      caja.hidden = false;
+      const fig = svg.parentElement!, izq = (px / svg.viewBox.baseVal.width) * r.width;
+      // a la derecha del cursor o, si no cabe, a la izquierda, para no tapar la línea
+      caja.style.left = `${izq + 28 + caja.offsetWidth < fig.clientWidth ? izq + 28 : Math.max(8, izq - caja.offsetWidth)}px`;
+    };
+    const fuera = () => { caja.hidden = true; guia.style.visibility = 'hidden'; };
+    svg.addEventListener('pointermove', mover); svg.addEventListener('pointerdown', mover); svg.addEventListener('pointerleave', fuera);
+  });
+</script>

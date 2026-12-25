@@ -3,53 +3,59 @@ import Base from '../layouts/Base.astro';
 import Fuente from '../components/Fuente.astro';
 import Grafico from '../components/Grafico.astro';
 import AvisoFiscal from '../components/AvisoFiscal.astro';
+import MapaEspana from '../components/MapaEspana.astro';
+import Chispa from '../components/Chispa.astro';
+import BarrasDif from '../components/BarrasDif.astro';
+import TarjetasGuias from '../components/TarjetasGuias.astro';
 import BuscaMunicipio from '../components/BuscaMunicipio.astro';
 import Anuncio from '../components/Anuncio.astro';
-import { GUIAS } from '../lib/guias.mjs';
-import { num, signo, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
+import { num, ultimosDias, signo, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
 const s = nacional.stats;
 const orden = (f) => [...provincias].filter((p) => p.stats[f]).sort((a, b) => a.stats[f].media - b.stats[f].media);
 const pGa = orden('ga');
 const mGa = [...marcas].filter((m) => m.stats.ga).sort((a, b) => a.stats.ga.media - b.stats.ga.media);
 const grandes = [...municipiosPublicados].sort((a, b) => b.est.length - a.est.length).slice(0, 24);
+const fila = (x) => ({ nombre: x.nombre, url: x.url, precio: x.stats.ga.media });
 const v = (f, d) => variacion(serieNacional(f), d);
 ---
 <Base title="Precio de la gasolina y el diésel hoy en España | LitroHoy" description={`Precio medio hoy: diésel ${eur(s.ga.media)}/l, gasolina 95 ${eur(s.g95.media)}/l. Encuentra la gasolinera más barata de tu municipio con datos oficiales actualizados cada día.`}>
   <section class="portada">
+    <div>
+    <p class="al-dia">Precios del {fechaLarga(FECHA)}</p>
     <h1>Precio de la gasolina y el diésel hoy</h1>
-    <p class="resumen">Precios oficiales de las <strong>{num(estaciones.length)} gasolineras</strong> de España a {fechaLarga(FECHA)}. El gasóleo A cuesta de media <strong>{eur(s.ga.media)}/l</strong> y la gasolina 95, <strong>{eur(s.g95.media)}/l</strong>.</p>
+    <p class="resumen">Precios oficiales de las <strong>{num(estaciones.length)} gasolineras</strong> de España. El gasóleo A cuesta de media <strong>{eur(s.ga.media)}/l</strong> y la gasolina 95, <strong>{eur(s.g95.media)}/l</strong>.</p>
     <BuscaMunicipio />
+    </div>
+    <MapaEspana />
   </section>
-  <AvisoFiscal />
   <div class="cifras">
     {['ga', 'g95', 'g98', 'glp'].map((f) => { const a = v(f, 7), b = v(f, 365); return (
-      <div class="cifra"><small>{NOMBRE[f]} · media España</small><strong>{eur(s[f].media)}</strong>
-        {a != null && <em class={signo(a)}>{pct(a)} en 7 días</em>}{b != null && <em class={signo(b)}>{pct(b)} en 1 año</em>}</div>); })}
+      <div class={`cifra f-${f}`}><small>{NOMBRE[f]}</small><strong>{eur(s[f].media)}</strong>
+        {a != null && <em class={signo(a)}>{pct(a)} en 7 días</em>}{b != null && <em class={signo(b)}>{pct(b)} en 1 año</em>}<Chispa puntos={ultimosDias(serieNacional(f), 90)} /></div>); })}
   </div>
+  <AvisoFiscal />
   <p>En los {num(dispersionMunicipal.n)} municipios con {MIN_GASOLINERAS_COMPARAR} o más gasolineras, entre la más barata y la más cara para el diésel hay hoy de media <strong>{eur(dispersionMunicipal.maxMin)} por litro</strong>: {eur(dispersionMunicipal.maxMin * 50, 2)} en un depósito de 50 litros. <a href="/guias/compensa-desviarse-para-repostar/">¿Compensa desviarse?</a></p>
 
   <h2>Evolución del precio en España</h2>
   <Grafico titulo="Precio medio nacional, últimos 2 años" series={[{ nombre: 'Gasóleo A', puntos: serieNacional('ga') }, { nombre: 'Gasolina 95', puntos: serieNacional('g95') }]} />
 
-  <h2>Provincias más baratas y más caras para el diésel</h2>
-  <div class="tabla"><table>
-    <thead><tr><th>Más baratas</th><th class="n">€/l</th><th>Más caras</th><th class="n">€/l</th></tr></thead>
-    <tbody>{[0, 1, 2, 3, 4].map((i) => { const a = pGa[i], b = pGa[pGa.length - 1 - i]; return <tr><td><a href={a.url}>{a.nombre}</a></td><td class="n">{eur(a.stats.ga.media)}</td><td><a href={b.url}>{b.nombre}</a></td><td class="n">{eur(b.stats.ga.media)}</td></tr>; })}</tbody>
-  </table></div>
-  <p><a href="/gasolineras/">Ranking completo de provincias →</a></p>
+  <h2>Dónde está más barato el diésel</h2>
+  <p>Las barras miden la diferencia con la media de España, {eur(s.ga.media)}/l.</p>
+  <div class="duo">
+    <div><h3>Provincias más baratas</h3><BarrasDif media={s.ga.media} filas={pGa.slice(0, 6).map(fila)} /></div>
+    <div><h3>Provincias más caras</h3><BarrasDif media={s.ga.media} filas={pGa.slice(-6).reverse().map(fila)} /></div>
+  </div>
+  <ul class="enlaces"><li><a href="/gasolineras/">Ranking completo de provincias</a></li></ul>
   <Anuncio />
 
-  <h2>Precio medio por marca</h2>
-  <div class="tabla"><table>
-    <thead><tr><th>Marca</th><th class="n">Gasóleo A</th><th class="n">Gasolina 95</th><th class="n">Estaciones</th></tr></thead>
-    <tbody>{mGa.slice(0, 10).map((m) => <tr><td><a href={m.url}>{m.nombre}</a></td><td class="n">{eur(m.stats.ga.media)}</td><td class="n">{eur(m.stats.g95?.media)}</td><td class="n">{num(m.est.length)}</td></tr>)}</tbody>
-  </table></div>
-  <p><a href="/marcas/">Todas las marcas →</a></p>
+  <h2>Las marcas más baratas para el diésel</h2>
+  <BarrasDif media={s.ga.media} filas={mGa.slice(0, 8).map(fila)} />
+  <ul class="enlaces"><li><a href="/marcas/">Todas las marcas</a></li></ul>
 
   {carreterasPublicadas.length > 0 && <>
     <h2>Gasolineras por carretera</h2>
     <ul class="rejilla">{carreterasPublicadas.slice(0, 12).map((c) => <li><a href={c.url}>{c.nombre}</a> <small>({num(c.est.length)}{c.stats.ga && `, diésel desde ${eur(c.stats.ga.min)}`})</small></li>)}</ul>
-    <p><a href="/carreteras/">Todas las carreteras →</a></p>
+    <ul class="enlaces"><li><a href="/carreteras/">Todas las carreteras</a></li></ul>
   </>}
 
   <h2>Gasolineras por ciudad</h2>
@@ -57,10 +63,8 @@ const v = (f, d) => variacion(serieNacional(f), d);
   <h2>Por comunidad autónoma</h2>
   <ul class="rejilla">{comunidades.map((c) => <li><a href={c.url}>{c.nombre}</a></li>)}</ul>
   <Anuncio />
-  <p><a href="/portugal/">¿Más barato en España o en Portugal? Comparativa de precios →</a></p>
-  <p><a href="/informe-semanal/">Informe de la semana: provincias que más suben y bajan, marcas más baratas y ahorro medio →</a></p>
-
   <h2>Guías para ahorrar en carburante</h2>
-  <ul>{GUIAS.map((g) => <li><a href={`/guias/${g.slug}/`}>{g.titulo}</a></li>)}</ul>
+  <TarjetasGuias max={6} />
+  <ul class="enlaces"><li><a href="/guias/">Todas las guías</a></li><li><a href="/informe-semanal/">Informe de la semana</a></li><li><a href="/portugal/">¿España o Portugal?</a></li></ul>
   <Fuente />
 </Base>
