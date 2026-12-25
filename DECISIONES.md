@@ -115,3 +115,8 @@ Evalué 5 nichos con datos públicos y gratuitos (puntuación de 1 a 5; valor pu
 - **Nada espera al script**: precios, gráfico y barras van en el HTML. Solo se animan desde cero los elementos que aún no están en pantalla.
 - **El depósito sustituye al párrafo de la dispersión municipal** con los mismos datos (`dispersionMunicipal`); sin JS se ve el cálculo para 50 litros.
 - **Spline y Skiper UI, descartados**: la escena 3D de Spline pesa mucho para una web de datos y Skiper UI es para React.
+
+## 15. Títulos y descripciones para Google (25-12-2026)
+- **Longitud**: 101 títulos pasaban de 62 caracteres y Google los recorta. `src/lib/seo.mjs` elige la primera versión que cabe; el H1 y el texto de la página conservan el nombre completo del municipio.
+- **Guías**: `seo` en `guias.mjs` da un título corto con las palabras que se buscan, sin cambiar el de la página.
+- **Informe semanal**: el actual y los archivados ya no comparten la misma forma de título.

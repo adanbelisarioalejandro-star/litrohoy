@@ -1,4 +1,5 @@
 ---
+import { tituloSeo } from '../../lib/seo.mjs';
 import Base from '../../layouts/Base.astro';
 import Migas from '../../components/Migas.astro';
 import Fuente from '../../components/Fuente.astro';
@@ -16,7 +17,7 @@ const [rGa, tGa] = rk('ga');
 const provs = m.provs.filter((x) => x.stats.ga);
 const baratasProv = [...provs].filter((x) => x.est.length >= 3).sort((a, b) => a.stats.ga.media - b.stats.ga.media);
 const orden = [...m.est].sort((a, b) => (a.ga ?? 9) - (b.ga ?? 9));
-const title = `Precio de la gasolina y el diésel en gasolineras ${m.nombre} hoy`;
+const title = tituloSeo(`Precio de la gasolina y el diésel en gasolineras ${m.nombre} hoy`, `Precio de la gasolina en ${m.nombre} hoy`);
 const description = `${m.nombre}: ${num(m.est.length)} gasolineras en España. Diésel a ${eur(s.ga?.media)}/l y gasolina 95 a ${eur(s.g95?.media)}/l de media hoy. Comparativa con otras marcas y por provincias.`;
 ---
 <Base title={title} description={description}>

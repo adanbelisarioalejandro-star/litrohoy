@@ -15,7 +15,7 @@ const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.
   datePublished: g.publicada ?? '2026-11-16', dateModified: conDatos ? FECHA : g.revisada, author: { '@type': 'Organization', name: 'LitroHoy' },
   mainEntityOfPage: new URL(url, Astro.site).href }];
 ---
-<Base title={`${g.titulo} | LitroHoy`} description={g.descripcion} jsonld={ld}>
+<Base title={g.seo ?? `${g.titulo} | LitroHoy`} description={g.descripcion} jsonld={ld}>
   <Migas items={[['Guías', '/guias/'], [g.titulo, url]]} />
   <article class="guia">
     <h1>{g.titulo}</h1>

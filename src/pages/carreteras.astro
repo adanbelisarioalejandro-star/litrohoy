@@ -9,7 +9,7 @@ const conGa = carreterasPublicadas.filter((c) => c.stats.ga).sort((a, b) => a.st
 const total = carreterasPublicadas.reduce((n, c) => n + c.est.length, 0);
 const brecha = conGa.length ? media(conGa.map((c) => c.stats.ga.max - c.stats.ga.min)) : 0;
 ---
-<Base title="Gasolineras por carretera: precios de hoy en autovías y nacionales" description={`Precios de hoy de las gasolineras de ${carreterasPublicadas.length} autovías, autopistas y nacionales, ordenadas por punto kilométrico. Encuentra dónde repostar más barato en tu viaje.`}>
+<Base title="Gasolineras en autovías y carreteras: precios de hoy" description={`Precios de hoy de las gasolineras de ${carreterasPublicadas.length} autovías, autopistas y nacionales, ordenadas por punto kilométrico. Encuentra dónde repostar más barato en tu viaje.`}>
   <Migas items={[['Carreteras', '/carreteras/']]} />
   <h1>Gasolineras por carretera: dónde repostar más barato en ruta</h1>
   <p class="resumen">Precios de hoy de {num(total)} gasolineras situadas en {carreterasPublicadas.length} autovías, autopistas y carreteras nacionales, ordenadas por punto kilométrico.

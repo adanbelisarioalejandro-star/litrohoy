@@ -16,7 +16,7 @@ const provs = FRONTERA_PT.map((id) => provPorId[id]).filter((p) => p.stats.ga);
 const nombreEst = (e) => (e.r.length <= 3 ? e.r : titulo(e.r));
 const serie = (i) => europa.serie.map((r) => [r[0], r[i]]);
 ---
-<Base title="Gasolina y diésel: ¿más barato en España o en Portugal?" description={`Diésel en Portugal a ${eur(ptga)}/l y en España a ${eur(esga)}/l de media (Boletín Petrolero de la UE, semana del ${fechaLarga(semana)}). Precios de hoy en las provincias de la frontera.`}>
+<Base title="Gasolina y diésel: ¿más barato en España o en Portugal?" description={`Diésel en Portugal a ${eur(ptga)}/l y en España a ${eur(esga)}/l de media (Boletín Petrolero de la UE). Precios de hoy en las provincias de la frontera.`}>
   <Migas items={[['España y Portugal', '/portugal/']]} />
   <h1>¿Repostar en España o en Portugal? Comparativa de precios</h1>
   <p class="resumen">Según el Boletín Petrolero de la Comisión Europea de la semana del {fechaLarga(semana)}, el gasóleo cuesta de media <strong>{eur(ptga)}/l en Portugal</strong> y <strong>{eur(esga)}/l en España</strong>: en Portugal es un {txt(ptga, esga)}, {eur(Math.abs(ptga - esga) * 50, 2)} de diferencia en un depósito de 50 litros.

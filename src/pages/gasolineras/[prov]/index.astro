@@ -1,4 +1,5 @@
 ---
+import { tituloSeo } from '../../../lib/seo.mjs';
 import Base from '../../../layouts/Base.astro';
 import Migas from '../../../components/Migas.astro';
 import Fuente from '../../../components/Fuente.astro';
@@ -27,7 +28,7 @@ const [rGa, totGa] = ranking('ga');
 const masBaratos = muns.filter((m) => m.stats.ga && m.est.length >= 2).sort((a, b) => a.stats.ga.media - b.stats.ga.media).slice(0, 5);
 const tend = tendencia(serieProvincia(p.id, 'ga'));
 const v1a = variacion(serieProvincia(p.id, 'ga'), 365);
-const title = `Precio de la gasolina y el diésel en ${p.nombre} hoy`;
+const title = tituloSeo(`Precio de la gasolina y el diésel en ${p.nombre} hoy`, `Precio de la gasolina en ${p.nombre} hoy`);
 const description = `Gasolineras más baratas de ${p.nombre}: diésel a ${eur(s.ga?.media)}/l y gasolina 95 a ${eur(s.g95?.media)}/l de media en ${num(p.est.length)} estaciones. Ranking por municipios e histórico.`;
 ---
 <Base title={title} description={description}>

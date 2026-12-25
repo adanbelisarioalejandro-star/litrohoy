@@ -19,9 +19,9 @@ const titulo = (r, n) => (r.at(-1).v >= 0 && r[0].v > 0 ? `Provincias donde más
 const tablas = [['el diésel', provs.ga], ['la gasolina 95', provs.g95]].filter(([, r]) => r.length).map(([n, r]) => [titulo(r, n), r.length > 10 ? [...r.slice(0, 5), null, ...r.slice(-5)] : r]);
 // "del 9 al 16 de noviembre de 2026" (o con mes/año completo si la semana cruza de mes)
 const rango = desde.slice(0, 7) === fecha.slice(0, 7) ? `del ${+desde.slice(8)} al ${fechaLarga(fecha)}` : `del ${fechaLarga(desde)} al ${fechaLarga(fecha)}`;
-const title = `Informe semanal de precios de la gasolina y el diésel, ${rango}`;
+const title = actual ? 'Informe semanal de precios de gasolina y diésel en España' : `Precio de la gasolina ${rango}`;
 ---
-<Base title={title} path={path} description={`Qué provincias suben y bajan más esta semana, qué marcas son más baratas y cuánto se ahorra eligiendo bien la gasolinera. Datos oficiales ${rango}.`}>
+<Base title={title} path={path} description={`Provincias donde más sube y baja la gasolina, marcas más baratas y ahorro por depósito. Datos oficiales ${rango}.`}>
   <Migas items={path === '/informe-semanal/' ? [['Informe semanal', '/informe-semanal/']] : [['Informe semanal', '/informe-semanal/'], [fechaLarga(fecha), `/informe-semanal/${fecha}/`]]} />
   <h1>Informe semanal de precios de carburantes{!actual && <>: {rango}</>}</h1>
   {!actual && <p><small>Este es un informe archivado, con los datos de esa semana. <a href="/informe-semanal/">Ver el informe más reciente →</a></small></p>}
