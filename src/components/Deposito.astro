@@ -1,0 +1,100 @@
+---
+// Depósito interactivo: litros → coste con los precios medios de hoy y ahorro según la dispersión real entre gasolineras de un mismo municipio.
+// Sin JS se ve el cálculo para 50 litros, hecho en el build.
+import { nacional, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR, eur, num } from '../lib/datos.mjs';
+const L = 50, MAX = 80, s = nacional.stats, dif = dispersionMunicipal.maxMin;
+---
+<section class="deposito" data-ga={s.ga.media} data-g95={s.g95.media} data-dif={dif}>
+  <div class="dep-tanque" aria-hidden="true">
+    <svg viewBox="0 0 200 240">
+      <defs><clipPath id="dep-corte"><rect x="14" y="14" width="172" height="212" rx="22" /></clipPath></defs>
+      <rect class="dep-caja" x="8" y="8" width="184" height="224" rx="28" />
+      <g clip-path="url(#dep-corte)"><g class="dep-nivel" transform={`translate(0 ${(226 - (L / MAX) * 212).toFixed(1)})`}>
+        <path class="dep-ola2" d="M-200 4q25 -9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H-200Z" />
+        <path class="dep-ola" d="M-200 8q25 9 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0V260H-200Z" />
+      </g></g>
+      {[20, 40, 60].map((n) => <g class="dep-marca"><path d={`M168 ${226 - (n / MAX) * 212}h18`} /><text x="162" y={230 - (n / MAX) * 212} text-anchor="end">{n}</text></g>)}
+    </svg>
+  </div>
+  <div class="dep-datos">
+    <h2>¿Cuánto te cuesta llenar?</h2>
+    <label for="dep-l">Litros: <output id="dep-n" for="dep-l">{L}</output></label>
+    <input id="dep-l" type="range" min="5" max={MAX} step="1" value={L} />
+    <dl>
+      <div><dt>Diésel</dt><dd data-de="ga">{eur(s.ga.media * L, 2)}</dd></div>
+      <div><dt>Gasolina 95</dt><dd data-de="g95">{eur(s.g95.media * L, 2)}</dd></div>
+      <div class="dep-ahorro"><dt>Diferencia entre la más cara y la más barata</dt><dd data-de="dif">{eur(dif * L, 2)}</dd></div>
+    </dl>
+    <p>Con los precios medios de hoy. La diferencia es la media, para el diésel, de los {num(dispersionMunicipal.n)} municipios con {MIN_GASOLINERAS_COMPARAR} o más gasolineras: <strong>{eur(dif)} por litro</strong>. <a href="/guias/compensa-desviarse-para-repostar/">¿Compensa desviarse?</a></p>
+  </div>
+</section>
+
+<style is:global>
+  .deposito{display:grid;gap:1.4rem 2.6rem;align-items:center;margin:1.6rem 0;padding:1.5rem;background:var(--panel);color:#fff;border-radius:1.2rem}
+  .dep-tanque{width:min(100%,11rem);justify-self:center;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ns-resize} .dep-tanque svg{display:block;width:100%;height:auto;overflow:visible}
+  .dep-caja{fill:var(--panel2);stroke:#ffffff52;stroke-width:4} .dep-ola{fill:var(--luz)} .dep-ola2{fill:#ffc72c80} .dep-marca path{stroke:#fff;stroke-width:2.5} .dep-marca text{fill:#fff;stroke:var(--panel);stroke-width:5px;paint-order:stroke;stroke-linejoin:round;font:600 14px Barlow,sans-serif}
+  .deposito h2{margin:0 0 .9rem} .deposito label{display:block;font-weight:600} .deposito output{font:700 1.9rem/1 var(--tit);color:var(--luz);font-variant-numeric:tabular-nums;margin-left:.2rem}
+  .deposito input{width:100%;height:2.75rem;margin:.1rem 0 .7rem;accent-color:var(--luz);cursor:pointer} .deposito :focus-visible{outline-color:var(--luz)}
+  .deposito dl{display:grid;grid-template-columns:1fr 1fr;gap:.9rem 1.2rem;margin:0} .deposito dt{color:#c9dbd2;line-height:1.35} .deposito dd{margin:0;font:700 clamp(2rem,7vw,2.7rem)/1.1 var(--tit);font-variant-numeric:tabular-nums;white-space:nowrap} .dep-ahorro{grid-column:1/-1} .dep-ahorro dd{color:var(--luz)}
+  .deposito p{margin:1rem 0 0;color:#d3e3db;font-size:1rem} .deposito a{color:#fff}
+  @media (min-width:44rem){.deposito{grid-template-columns:14rem 1fr;padding:2rem 2.4rem} .dep-tanque{width:100%} .deposito dl{grid-template-columns:auto auto 1fr;gap:1rem 2.4rem;align-items:end} .dep-ahorro{grid-column:auto}}
+  .rueda{display:inline-block;height:1.15em;overflow:hidden;vertical-align:bottom} .rueda span{display:block;height:1.15em}
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('.deposito')!;
+  const rango = raiz.querySelector<HTMLInputElement>('input')!, salida = raiz.querySelector('output')!, nivel = raiz.querySelector<SVGGElement>('.dep-nivel')!, tanque = raiz.querySelector<HTMLElement>('.dep-tanque')!;
+  const celdas = [...raiz.querySelectorAll<HTMLElement>('dd')], MAX = +rango.max;
+  const fmt = (v: number) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+  const alto = (l: number) => 226 - (l / MAX) * 212;
+  let mover = (l: number) => nivel.setAttribute('transform', `translate(0 ${alto(l)})`);
+  const pinta = () => {
+    const l = +rango.value; salida.textContent = String(l); rango.setAttribute('aria-valuetext', `${l} litros`);
+    celdas.forEach((c) => (c.textContent = fmt(+raiz.dataset[c.dataset.de!]! * l))); mover(l);
+  };
+  rango.addEventListener('input', pinta); pinta();
+  // Con el ratón se arrastra el nivel del propio depósito; con el dedo basta un toque, para no estorbar al desplazar la página
+  const arrastra = (e: PointerEvent) => { const r = tanque.getBoundingClientRect(); rango.value = String(Math.round((1 - ((e.clientY - r.top) / r.height * 240 - 14) / 212) * MAX)); pinta(); };
+  tanque.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') { tanque.setPointerCapture(e.pointerId); arrastra(e); } });
+  tanque.addEventListener('click', (e) => arrastra(e as PointerEvent));
+  tanque.addEventListener('pointermove', (e) => { if (tanque.hasPointerCapture(e.pointerId)) arrastra(e); });
+
+  // Animaciones con GSAP: se descargan cuando la página ya está lista y nunca si se pide menos movimiento.
+  // Nada queda oculto a la espera del script: lo que ya está en pantalla no parpadea.
+  const animar = async () => {
+    const { gsap } = await import('gsap');
+    const D = document, Q = (q: string) => [...D.querySelectorAll<any>(q)];
+    const alVer = (els: Element[], fn: (e: any) => void, antes?: (e: any) => void) => {
+      const o = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { o.unobserve(x.target); fn(x.target); } }), { threshold: 0.25 });
+      els.forEach((e) => { if (e.getBoundingClientRect().top > innerHeight) { antes?.(e); o.observe(e); } });
+    };
+    // Depósito: el nivel sube con inercia y la superficie se mueve solo mientras se ve
+    const olas = gsap.timeline({ repeat: -1, paused: true }).fromTo('.dep-ola', { x: 0 }, { x: 100, duration: 3.2, ease: 'none' }, 0).fromTo('.dep-ola2', { x: 100 }, { x: 0, duration: 3.2, ease: 'none' }, 0);
+    const pos = { l: +rango.value }, poner = () => nivel.setAttribute('transform', `translate(0 ${alto(pos.l)})`);
+    mover = (l) => { gsap.to(pos, { l, duration: 0.9, ease: 'elastic.out(1,.55)', overwrite: true, onUpdate: poner }); };
+    new IntersectionObserver(([x]) => olas.paused(!x.isIntersecting)).observe(raiz);
+    alVer([raiz], () => mover(+rango.value), () => { pos.l = 4; poner(); });
+    // Precios: cada cifra gira hasta su valor, como en un surtidor. El texto real vuelve al terminar.
+    const gira = (e: HTMLElement) => {
+      const texto = e.textContent!; e.setAttribute('aria-label', texto);
+      e.innerHTML = [...texto].map((c) => /\d/.test(c) ? `<span class="rueda" aria-hidden="true"><span>${[...Array(10)].map((_, i) => (+c + 1 + i) % 10).join('</span><span>')}</span></span>` : c).join('');
+      const ruedas = [...e.querySelectorAll('.rueda')];
+      ruedas.forEach((r) => gsap.fromTo(r.children, { yPercent: 0 }, { yPercent: -900, duration: 1.1, delay: ruedas.indexOf(r) * 0.12, ease: 'power3.out' }));
+      gsap.delayedCall(1.2 + ruedas.length * 0.12, () => { e.textContent = texto; e.removeAttribute('aria-label'); });
+    };
+    Q('.cifra strong').forEach((e) => { const r = e.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) gira(e); });
+    alVer(Q('.cifra strong'), gira);
+    // Gráfico: las líneas se dibujan de izquierda a derecha
+    alVer(Q('svg.graf'), (g) => gsap.to(g.querySelectorAll('.serie'), { strokeDashoffset: 0, duration: 1.8, stagger: 0.25, ease: 'power2.inOut', clearProps: 'strokeDasharray,strokeDashoffset' }),
+      (g) => g.querySelectorAll('.serie').forEach((p: SVGPathElement) => { const n = p.getTotalLength(); gsap.set(p, { strokeDasharray: n, strokeDashoffset: n }); }));
+    // Barras: crecen desde la media
+    alVer(Q('.barras'), (b) => gsap.to(b.querySelectorAll('.barra i'), { scaleX: 1, duration: 0.8, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' }),
+      (b) => b.querySelectorAll('.barra i').forEach((i: HTMLElement) => gsap.set(i, { scaleX: 0, transformOrigin: i.className === 'mas' ? '0 50%' : '100% 50%' })));
+    // Mapa: una ola de lo más barato a lo más caro
+    gsap.to(Q('.mapa-es svg path[class^="z"]'), { keyframes: [{ strokeWidth: 1.15, duration: 0.35 }, { strokeWidth: 0.78, duration: 0.6 }], stagger: 0.16, ease: 'sine.inOut', clearProps: 'strokeWidth' });
+  };
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const lista = () => ('requestIdleCallback' in window ? requestIdleCallback(() => animar(), { timeout: 2500 }) : setTimeout(animar, 600));
+    document.readyState === 'complete' ? lista() : addEventListener('load', lista);
+  }
+</script>

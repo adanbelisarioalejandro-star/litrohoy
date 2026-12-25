@@ -4,12 +4,13 @@ import Fuente from '../components/Fuente.astro';
 import Grafico from '../components/Grafico.astro';
 import AvisoFiscal from '../components/AvisoFiscal.astro';
 import MapaEspana from '../components/MapaEspana.astro';
+import Deposito from '../components/Deposito.astro';
 import Chispa from '../components/Chispa.astro';
 import BarrasDif from '../components/BarrasDif.astro';
 import TarjetasGuias from '../components/TarjetasGuias.astro';
 import BuscaMunicipio from '../components/BuscaMunicipio.astro';
 import Anuncio from '../components/Anuncio.astro';
-import { num, ultimosDias, signo, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
+import { num, ultimosDias, signo, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
 const s = nacional.stats;
 const orden = (f) => [...provincias].filter((p) => p.stats[f]).sort((a, b) => a.stats[f].media - b.stats[f].media);
 const pGa = orden('ga');
@@ -34,7 +35,7 @@ const v = (f, d) => variacion(serieNacional(f), d);
         {a != null && <em class={signo(a)}>{pct(a)} en 7 días</em>}{b != null && <em class={signo(b)}>{pct(b)} en 1 año</em>}<Chispa puntos={ultimosDias(serieNacional(f), 90)} /></div>); })}
   </div>
   <AvisoFiscal />
-  <p>En los {num(dispersionMunicipal.n)} municipios con {MIN_GASOLINERAS_COMPARAR} o más gasolineras, entre la más barata y la más cara para el diésel hay hoy de media <strong>{eur(dispersionMunicipal.maxMin)} por litro</strong>: {eur(dispersionMunicipal.maxMin * 50, 2)} en un depósito de 50 litros. <a href="/guias/compensa-desviarse-para-repostar/">¿Compensa desviarse?</a></p>
+  <Deposito />
 
   <h2>Evolución del precio en España</h2>
   <Grafico titulo="Precio medio nacional, últimos 2 años" series={[{ nombre: 'Gasóleo A', puntos: serieNacional('ga') }, { nombre: 'Gasolina 95', puntos: serieNacional('g95') }]} />

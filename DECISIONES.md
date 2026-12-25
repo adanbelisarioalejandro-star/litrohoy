@@ -109,3 +109,9 @@ Evalué 5 nichos con datos públicos y gratuitos (puntuación de 1 a 5; valor pu
 - El usuario veía la web igual tras las mejoras de la sección 12: faltaba identidad visual, no solo funciones. Referencia elegida: el tótem de precios de una gasolinera (fondo oscuro y cifras amarillas).
 - El mapa de la portada sale de las coordenadas y precios oficiales del día; no es una ilustración. Canarias va en un recuadro.
 - Las fuentes se sirven desde el propio dominio para no enviar la IP del visitante a Google Fonts.
+
+## 14. Depósito interactivo y animaciones en la portada (25-12-2026)
+- **GSAP solo en la portada** (28 kB comprimidos, desde el propio dominio): se descarga cuando la página ya ha cargado y no se usa si el visitante pide menos movimiento. Es gratis también para uso comercial (https://gsap.com/standard-license).
+- **Nada espera al script**: precios, gráfico y barras van en el HTML. Solo se animan desde cero los elementos que aún no están en pantalla.
+- **El depósito sustituye al párrafo de la dispersión municipal** con los mismos datos (`dispersionMunicipal`); sin JS se ve el cálculo para 50 litros.
+- **Spline y Skiper UI, descartados**: la escena 3D de Spline pesa mucho para una web de datos y Skiper UI es para React.
