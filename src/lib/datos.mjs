@@ -30,6 +30,8 @@ export const media = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.len
 export const num = (x, d = 0) => (x == null ? '—' : x.toLocaleString('es-ES', { useGrouping: 'always', minimumFractionDigits: d, maximumFractionDigits: d }));
 export const eur = (p, d = 3) => (p == null ? '—' : p.toLocaleString('es-ES', { useGrouping: 'always', minimumFractionDigits: d, maximumFractionDigits: d }) + ' €');
 export const pct = (x, d = 1) => (x == null ? '—' : (x > 0 ? '+' : '') + x.toLocaleString('es-ES', { useGrouping: 'always', maximumFractionDigits: d, minimumFractionDigits: d }) + ' %');
+/** Clase de color de una variación: lo que se muestra como 0,0 % no es ni subida ni bajada. */
+export const signo = (x) => (x == null || Math.abs(x) < 0.05 ? undefined : x > 0 ? 'sube' : 'baja');
 export const fechaLarga = (iso) => new Date(iso + 'T12:00:00Z').toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const MENORES = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'a', 'en', 'e', 'o', 'km', 'n']);
 export const titulo = (s) => s.toLowerCase().replace(/[\p{L}\d.ºª]+/gu, (w, i) =>

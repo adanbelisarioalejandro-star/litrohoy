@@ -4,17 +4,20 @@ interface Serie { nombre: string; puntos: [string, number][] }
 interface Props { series: Serie[]; titulo: string }
 const { series: todas, titulo } = Astro.props;
 const series = todas.filter((s) => s.puntos.length > 1);
-const COLORES = ['#0b6e4f', '#c2410c', '#2563eb', '#7c3aed'];
-const W = 640, H = 260, L = 52, R = 12, T = 12, B = 30;
+const COLORES = ['var(--ok)', 'var(--marca2)', 'var(--azul)', 'var(--violeta)'];
+const W = 640, H = 260, L = 58, R = 12, T = 14, B = 30;
 const t = (d: string) => new Date(d + 'T00:00:00Z').getTime();
 const xs = series.flatMap((s) => s.puntos.map((p) => t(p[0])));
 const ys = series.flatMap((s) => s.puntos.map((p) => p[1]));
 const x0 = Math.min(...xs), x1 = Math.max(...xs);
 let y0 = Math.min(...ys), y1 = Math.max(...ys);
-const pad = Math.max((y1 - y0) * 0.08, 0.01); y0 -= pad; y1 += pad;
+// eje con pasos redondos (1,40 · 1,50 · 1,60…) que cubre todos los datos
+const paso = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1].find((p) => (y1 - y0) / p <= 5) ?? 2;
+const i0 = Math.floor(y0 / paso + 1e-9), i1 = Math.max(Math.ceil(y1 / paso - 1e-9), i0 + 1);
+y0 = i0 * paso; y1 = i1 * paso;
 const X = (v: number) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - R);
 const Y = (v: number) => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B);
-const ticksY = [0, 1, 2, 3, 4].map((i) => y0 + ((y1 - y0) * i) / 4);
+const ticksY = Array.from({ length: i1 - i0 + 1 }, (_, i) => (i0 + i) * paso);
 const largo = (x1 - x0) / 864e5 > 150;
 const fmt = (ms: number) => new Date(ms).toLocaleDateString('es-ES', largo ? { month: 'short', year: 'numeric', timeZone: 'UTC' } : { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const ticksX = [0, 0.25, 0.5, 0.75, 1].map((f) => x0 + (x1 - x0) * f);
@@ -24,9 +27,9 @@ const resumen = series.map((s) => `${s.nombre}: de ${s.puntos[0][1].toFixed(3)} 
 {series.length > 0 && (
   <figure>
     <svg class="graf" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${titulo}. ${resumen}`}>
-      {ticksY.map((v) => (<g><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} stroke="#e5e9e7" /><text x={L - 6} y={Y(v) + 4} text-anchor="end" font-size="11" fill="#5b6670">{v.toFixed(3).replace('.', ',')}</text></g>))}
-      {ticksX.map((v, i) => (<text x={X(v)} y={H - 8} text-anchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'} font-size="11" fill="#5b6670">{fmt(v)}</text>))}
-      {series.map((s, i) => (<path d={path(s)} fill="none" stroke={COLORES[i % 4]} stroke-width="2.2" stroke-linejoin="round" />))}
+      {ticksY.map((v) => (<g><line x1={L} x2={W - R} y1={Y(v)} y2={Y(v)} /><text x={L - 6} y={Y(v) + 4} text-anchor="end">{v.toFixed(paso < 0.01 ? 3 : 2).replace('.', ',')}</text></g>))}
+      {ticksX.map((v, i) => (<text x={X(v)} y={H - 8} class={i % 2 ? 'xm' : undefined} text-anchor={i === 0 ? 'start' : i === 4 ? 'end' : 'middle'}>{fmt(v)}</text>))}
+      {series.map((s, i) => (<path d={path(s)} fill="none" style={`stroke:${COLORES[i % 4]}`} stroke-width="2.2" stroke-linejoin="round" />))}
     </svg>
     <figcaption>
       <span>{titulo} (€/litro)</span>

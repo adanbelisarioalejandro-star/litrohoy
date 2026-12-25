@@ -5,7 +5,7 @@ import Migas from './Migas.astro';
 import Fuente from './Fuente.astro';
 import Grafico from './Grafico.astro';
 import Anuncio from './Anuncio.astro';
-import { num, eur, pct, fechaLarga, NOMBRE } from '../lib/datos.mjs';
+import { num, signo, eur, pct, fechaLarga, NOMBRE } from '../lib/datos.mjs';
 import { urlsVivas } from '../lib/informe.mjs';
 interface Props { inf: any; todos: any[]; path: string; actual: boolean }
 const { inf, todos, path, actual } = Astro.props;
@@ -31,7 +31,7 @@ const title = `Informe semanal de precios de la gasolina y el diésel, ${rango}`
     {rGa.length > 1 && <> Por provincias, donde {rGa[0].v > 0 ? 'más ha subido' : 'menos ha bajado'} el diésel es {rGa[0].nombre} ({pct(rGa[0].v)}) y donde {rGa.at(-1).v < 0 ? 'más ha bajado' : 'menos ha subido'}, {rGa.at(-1).nombre} ({pct(rGa.at(-1).v)}).</>}
     {' '}En los municipios con {ahorro.min} o más gasolineras, repostar en la más barata en lugar de en una de precio medio ahorra de media <strong>{eur(ahorro.mediaMin)} por litro</strong> de diésel, {eur(ahorro.mediaMin * 50, 2)} en un depósito de 50 litros.</p>
   <div class="cifras">
-    {(['ga', 'g95'] as const).map((f) => <div class="cifra"><small>{NOMBRE[f]} · media España</small><strong>{eur(nac[f].media)}</strong><br />{nac[f].v != null && <em class={nac[f].v > 0 ? 'sube' : 'baja'}>7 días {pct(nac[f].v)}</em>}</div>)}
+    {(['ga', 'g95'] as const).map((f) => <div class="cifra"><small>{NOMBRE[f]} · media España</small><strong>{eur(nac[f].media)}</strong><br />{nac[f].v != null && <em class={signo(nac[f].v)}>{pct(nac[f].v)} en 7 días</em>}</div>)}
     <div class="cifra"><small>Ahorro medio por depósito</small><strong>{eur(ahorro.mediaMin * 50, 2)}</strong><br /><em>50 l de diésel, más barata vs. media local</em></div>
   </div>
 
@@ -42,7 +42,7 @@ const title = `Informe semanal de precios de la gasolina y el diésel, ${rango}`
     <div class="tabla"><table>
       <thead><tr><th>Provincia</th><th class="n">Precio</th><th class="n">7 días</th><th class="n">Por litro</th></tr></thead>
       <tbody>{filas.map((x) => x
-        ? <tr><td>{urlsVivas.has(x.url) ? <a href={x.url}>{x.nombre}</a> : x.nombre}</td><td class="n">{eur(x.precio)}</td><td class:list={['n', x.v > 0 ? 'sube' : 'baja']}>{pct(x.v)}</td><td class="n">{(x.v > 0 ? '+' : '') + num(cent(x.precio, x.v), 1)} cént.</td></tr>
+        ? <tr><td>{urlsVivas.has(x.url) ? <a href={x.url}>{x.nombre}</a> : x.nombre}</td><td class="n">{eur(x.precio)}</td><td class:list={['n', signo(x.v)]}>{pct(x.v)}</td><td class="n">{(x.v > 0 ? '+' : '') + num(cent(x.precio, x.v), 1)} cént.</td></tr>
         : <tr><td colspan="4"><small>…</small></td></tr>)}</tbody>
     </table></div>
   </>)}

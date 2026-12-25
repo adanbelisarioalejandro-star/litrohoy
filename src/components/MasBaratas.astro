@@ -1,0 +1,18 @@
+---
+// Lo primero que busca quien entra: la gasolinera más barata de la zona para diésel y gasolina 95, con cómo llegar.
+import { eur, num, titulo, direccion, nombreMunicipio } from '../lib/datos.mjs';
+interface Props { stats: Record<string, any>; est: any[]; zona: string; conMunicipio?: boolean }
+const { stats, est, zona, conMunicipio = false } = Astro.props;
+const filas = [['ga', 'Diésel más barato'], ['g95', 'Gasolina 95 más barata']].filter(([f]) => stats[f]?.n > 1)
+  .map(([f, nombre]) => ({ nombre, s: stats[f], e: stats[f].barata, iguales: est.filter((x) => x[f] === stats[f].min).length - 1 }));
+---
+{filas.length > 0 && <section class="baratas" aria-label={`Las gasolineras más baratas de ${zona}`}>
+  {filas.map(({ nombre, s, e, iguales }) => <div class="barata">
+    <p class="barata-que">{nombre}</p>
+    <p class="barata-precio">{eur(s.min)}<small>/l</small></p>
+    <p><strong>{e.r.length <= 3 ? e.r : titulo(e.r)}</strong><br />{direccion(e.d)}{conMunicipio && `, ${nombreMunicipio(e.m)}`}<br /><small>Horario: {e.h}</small></p>
+    {iguales > 0 && <p><small>{iguales === 1 ? 'Otra gasolinera tiene' : `Otras ${num(iguales)} gasolineras tienen`} el mismo precio.</small></p>}
+    <p class="barata-ahorro">{eur((s.media - s.min) * 50, 2)} menos que la media en un depósito de 50 litros</p>
+    {e.lat && e.lon && <a class="boton" rel="nofollow noopener" target="_blank" href={`https://www.google.com/maps/dir/?api=1&destination=${e.lat},${e.lon}`}>Cómo llegar<span class="sr"> a {titulo(e.r)}, {direccion(e.d)} (abre Google Maps)</span></a>}
+  </div>)}
+</section>}

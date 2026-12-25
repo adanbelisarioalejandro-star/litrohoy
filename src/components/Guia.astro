@@ -12,7 +12,7 @@ const url = `/guias/${slug}/`;
 const i = GUIAS.indexOf(g);
 const relacionadas = [1, 2, 3, 4].map((k) => GUIAS[(i + k) % GUIAS.length]);
 const ld = [{ '@context': 'https://schema.org', '@type': 'Article', headline: g.titulo, description: g.descripcion, inLanguage: 'es-ES',
-  datePublished: '2026-11-16', dateModified: conDatos ? FECHA : g.revisada, author: { '@type': 'Organization', name: 'LitroHoy' },
+  datePublished: g.publicada ?? '2026-11-16', dateModified: conDatos ? FECHA : g.revisada, author: { '@type': 'Organization', name: 'LitroHoy' },
   mainEntityOfPage: new URL(url, Astro.site).href }];
 ---
 <Base title={`${g.titulo} | LitroHoy`} description={g.descripcion} jsonld={ld}>

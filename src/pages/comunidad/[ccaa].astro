@@ -5,7 +5,7 @@ import Fuente from '../../components/Fuente.astro';
 import Grafico from '../../components/Grafico.astro';
 import TablaEstaciones from '../../components/TablaEstaciones.astro';
 import Anuncio from '../../components/Anuncio.astro';
-import { num, comunidades, nacional, serieCCAA, serieNacional, variacion, eur, pct, comparar, tendencia, fechaLarga, FECHA, NOMBRE } from '../../lib/datos.mjs';
+import { num, signo, comunidades, nacional, serieCCAA, serieNacional, variacion, eur, pct, comparar, tendencia, fechaLarga, FECHA, NOMBRE } from '../../lib/datos.mjs';
 
 export function getStaticPaths() {
   return comunidades.filter((c) => !c.uni).map((c) => ({ params: { ccaa: c.slug }, props: { id: c.id } }));
@@ -30,7 +30,7 @@ const description = `Precio medio hoy en ${c.nombre}: diésel ${eur(s.ga?.media)
   <div class="cifras">
     {['g95', 'ga', 'g98', 'glp'].filter((f) => s[f]).map((f) => {
       const v = variacion(serieCCAA(c.id, f), 30);
-      return <div class="cifra"><small>{NOMBRE[f]} · media</small><strong>{eur(s[f].media)}</strong><br /><em>mín. {eur(s[f].min)}</em>{v != null && <em class={v > 0 ? 'sube' : 'baja'}> · 30 días {pct(v)}</em>}</div>;
+      return <div class="cifra"><small>{NOMBRE[f]} · media</small><strong>{eur(s[f].media)}</strong><br /><em>mín. {eur(s[f].min)}</em>{v != null && <em class={signo(v)}>{pct(v)} en 30 días</em>}</div>;
     })}
   </div>
   {provs.length > 1 && <>

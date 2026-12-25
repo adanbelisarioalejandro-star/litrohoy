@@ -10,6 +10,7 @@ const top = provincias.filter((p) => p.stats.glp).map((p) => [p, p.stats.glp.n])
   ['DGT: etiqueta ambiental ECO', 'https://www.dgt.es/nuestros-servicios/tu-vehiculo/tus-vehiculos/distintivo-ambiental/etiqueta-eco/'],
   ['Ley 38/1992, de Impuestos Especiales, art. 50, epígrafe 1.6 (BOE)', 'https://www.boe.es/buscar/act.php?id=BOE-A-1992-28741'],
   ['Real Decreto-ley 25/2026, de 29 de septiembre, arts. 13 a 15 (BOE)', 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-20265'],
+  ['Real Decreto-ley 49/2026, de 21 de diciembre, art. 1 (BOE)', 'https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26787'],
   ['Precios por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/'],
 ]}>
   <p>El GLP o autogás (gas licuado del petróleo, una mezcla de propano y butano) cuesta hoy de media <strong>{eur(sG.media)}/l</strong>, frente a {eur(s95.media)}/l de la gasolina 95: un {num(((s95.media - sG.media) / s95.media) * 100)} % menos por litro. Lo venden {num(sG.n)} de las {num(estaciones.length)} gasolineras con precio publicado.</p>

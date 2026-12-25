@@ -2,9 +2,11 @@
 import Base from '../layouts/Base.astro';
 import Fuente from '../components/Fuente.astro';
 import Grafico from '../components/Grafico.astro';
+import AvisoFiscal from '../components/AvisoFiscal.astro';
+import BuscaMunicipio from '../components/BuscaMunicipio.astro';
 import Anuncio from '../components/Anuncio.astro';
 import { GUIAS } from '../lib/guias.mjs';
-import { num, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
+import { num, signo, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR, nacional, provincias, comunidades, marcas, municipiosPublicados, carreterasPublicadas, serieNacional, variacion, eur, pct, fechaLarga, FECHA, NOMBRE, estaciones } from '../lib/datos.mjs';
 const s = nacional.stats;
 const orden = (f) => [...provincias].filter((p) => p.stats[f]).sort((a, b) => a.stats[f].media - b.stats[f].media);
 const pGa = orden('ga');
@@ -13,14 +15,18 @@ const grandes = [...municipiosPublicados].sort((a, b) => b.est.length - a.est.le
 const v = (f, d) => variacion(serieNacional(f), d);
 ---
 <Base title="Precio de la gasolina y el diésel hoy en España | LitroHoy" description={`Precio medio hoy: diésel ${eur(s.ga.media)}/l, gasolina 95 ${eur(s.g95.media)}/l. Encuentra la gasolinera más barata de tu municipio con datos oficiales actualizados cada día.`}>
-  <h1>Precio de la gasolina y el diésel hoy</h1>
-  <p class="resumen">Precios oficiales de las <strong>{estaciones.length.toLocaleString('es-ES', { useGrouping: 'always' })} gasolineras</strong> de España a {fechaLarga(FECHA)}. El gasóleo A cuesta de media <strong>{eur(s.ga.media)}/l</strong> y la gasolina 95, <strong>{eur(s.g95.media)}/l</strong>. Repostar en la gasolinera más barata de tu zona en lugar de en la más cara puede ahorrarte varios euros en cada depósito.</p>
+  <section class="portada">
+    <h1>Precio de la gasolina y el diésel hoy</h1>
+    <p class="resumen">Precios oficiales de las <strong>{num(estaciones.length)} gasolineras</strong> de España a {fechaLarga(FECHA)}. El gasóleo A cuesta de media <strong>{eur(s.ga.media)}/l</strong> y la gasolina 95, <strong>{eur(s.g95.media)}/l</strong>.</p>
+    <BuscaMunicipio />
+  </section>
+  <AvisoFiscal />
   <div class="cifras">
     {['ga', 'g95', 'g98', 'glp'].map((f) => { const a = v(f, 7), b = v(f, 365); return (
-      <div class="cifra"><small>{NOMBRE[f]} · media España</small><strong>{eur(s[f].media)}</strong><br />
-        {a != null && <em class={a > 0 ? 'sube' : 'baja'}>7 días {pct(a)}</em>}{b != null && <em class={b > 0 ? 'sube' : 'baja'}> · 1 año {pct(b)}</em>}</div>); })}
+      <div class="cifra"><small>{NOMBRE[f]} · media España</small><strong>{eur(s[f].media)}</strong>
+        {a != null && <em class={signo(a)}>{pct(a)} en 7 días</em>}{b != null && <em class={signo(b)}>{pct(b)} en 1 año</em>}</div>); })}
   </div>
-  <p><a href="/buscador/"><strong>Buscar las gasolineras más baratas cerca de mí →</strong></a></p>
+  <p>En los {num(dispersionMunicipal.n)} municipios con {MIN_GASOLINERAS_COMPARAR} o más gasolineras, entre la más barata y la más cara para el diésel hay hoy de media <strong>{eur(dispersionMunicipal.maxMin)} por litro</strong>: {eur(dispersionMunicipal.maxMin * 50, 2)} en un depósito de 50 litros. <a href="/guias/compensa-desviarse-para-repostar/">¿Compensa desviarse?</a></p>
 
   <h2>Evolución del precio en España</h2>
   <Grafico titulo="Precio medio nacional, últimos 2 años" series={[{ nombre: 'Gasóleo A', puntos: serieNacional('ga') }, { nombre: 'Gasolina 95', puntos: serieNacional('g95') }]} />

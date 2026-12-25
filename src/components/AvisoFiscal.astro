@@ -1,0 +1,8 @@
+---
+// Aviso de un cambio de impuestos ya publicado en el BOE que empieza en los próximos 15 días. Sale y se quita solo (data/fiscalidad.json).
+import { proximoCambio } from '../lib/fiscal.mjs';
+import { FECHA, fechaLarga, num } from '../lib/datos.mjs';
+const c = proximoCambio(FECHA);
+const frase = (nombre, x) => (Math.abs(x) < 0.001 ? `${nombre} no cambia` : `${nombre} pagará ${num(Math.abs(x) * 100, 2)} céntimos ${x > 0 ? 'más' : 'menos'} de impuestos por litro`);
+---
+{c && <p class="fuente aviso-fiscal"><strong>Cambian los impuestos el {fechaLarga(c.periodo.desde)}:</strong>{' '}{frase('la gasolina 95', c.dif.g95)} y {frase('el diésel', c.dif.ga)} (IVA incluido, Península y Baleares). El precio del surtidor puede moverse más, menos o en otra fecha. Fuente: <a href={c.periodo.url} rel="nofollow noopener" target="_blank">{c.periodo.norma}</a>. <a href="/guias/impuestos-gasolina-diesel/">Cuántos impuestos pagas por litro</a>.</p>}

@@ -48,3 +48,15 @@ export function estadoFiscal(hoy, f = FISCAL, diasAviso = 10) {
     return { aviso: 'caducada', titulo: `La rebaja fiscal de los carburantes caducó el ${ultima.hasta}`, periodo: ultima };
   return { aviso: null };
 }
+
+/**
+ * Cambio de impuestos ya aprobado que empieza en `dias` días o menos: { periodo, dif } con la diferencia en €/l, IVA incluido.
+ * Solo si el IVA no cambia (si cambiara, también afectaría al resto del precio y la diferencia no sería esta).
+ */
+export function proximoCambio(hoy, f = FISCAL, dias = 15) {
+  const periodo = f.periodos.find((p) => p.desde > hoy && (new Date(p.desde) - new Date(hoy)) / 864e5 <= dias);
+  const a = fiscal(hoy, f), b = periodo && fiscal(periodo.desde, f);
+  if (!b || a.iva !== b.iva) return null;
+  const dif = Object.fromEntries(['g95', 'ga'].map((c) => [c, (b.ieh[c] - a.ieh[c]) * b.factorIva]));
+  return Object.values(dif).some((x) => Math.abs(x) >= 0.001) ? { periodo, dif } : null;
+}

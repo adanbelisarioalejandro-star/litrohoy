@@ -97,3 +97,10 @@ Evalué 5 nichos con datos públicos y gratuitos (puntuación de 1 a 5; valor pu
 ## 11. Dominio propio (11-12-2026)
 - **litrohoy.com en Cloudflare (registrador y DNS) apuntando a GitHub Pages**: registros en «DNS only», no con el proxy de Cloudflare, para que GitHub emita y renueve el certificado de Let's Encrypt (con el proxy naranja la validación falla) y no haya dos capas de caché. Se crean A y AAAA (IPv6) en el ápice y `www` como CNAME; GitHub redirige `www` y la antigua vista previa de github.io al dominio con 301.
 - **Orden**: primero DNS, después el dominio en Pages (si se pone antes, github.io redirige a un dominio que aún no resuelve), después `SITE_URL` y borrar `BASE_PATH`. Sin `BASE_PATH` desaparecen el `noindex` y la reescritura de rutas; canonical, sitemap y robots.txt usan `https://litrohoy.com`.
+
+## 12. Buscador por municipio, tarjetas y guías con análisis propio (25-12-2026)
+- **Buscar por nombre sin crear páginas**: los municipios sin página propia (los que no llegan al mínimo de gasolineras o aún no tocan) se abren en `/buscador/?p=…&m=…`, con canonical a `/buscador/`. Así se cubren todos los municipios con gasolinera sin publicar páginas escasas.
+- **Provincias a cargar por zona ocupada, no por centro**: el buscador cargaba las 3 provincias con el centro más cercano. Medido en 1.260 ubicaciones con radio de 25 km, un 3,3 % perdía gasolineras (en Miranda de Ebro, la más barata). Ahora carga las provincias cuya zona queda dentro del radio.
+- **La respuesta antes que el texto**: en municipio y provincia, lo primero es la gasolinera más barata con precio, horario y «Cómo llegar».
+- **Guía de autopistas**: clasifica por la dirección oficial y compara cada gasolinera con la media de su provincia (mismo método que la guía de marcas). La A- de dos cifras incluye alguna autonómica (A-92), por eso no se llaman «del Estado».
+- **Modo oscuro** según el sistema, sin botón ni almacenamiento: no hay nada que guardar ni que declarar en Cookies.

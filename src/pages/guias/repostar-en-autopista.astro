@@ -1,0 +1,47 @@
+---
+import Guia from '../../components/Guia.astro';
+import { eur, num, carreterasPublicadas, provincias } from '../../lib/datos.mjs';
+import { porTipoDeVia, alternativas } from '../../lib/autopistas.mjs';
+const ga = porTipoDeVia('ga'), g95 = porTipoDeVia('g95');
+const de = (l, t) => l.find((x) => x.t === t);
+const ap = de(ga, 'AP'), resto = de(ga, ''), ap95 = de(g95, 'AP'), resto95 = de(g95, '');
+const c = (x) => (x > 0 ? '+' : '') + num(x * 100, 1);
+const cerca = [5, 10].map((r) => [r, alternativas('ga', r)]);
+const [, diez] = cerca[1];
+const difMedia = ap.dif - resto.dif, dif95 = ap95.dif - resto95.dif;
+const mas = (x) => `${num(Math.abs(x) * 100, 1)} céntimos por litro ${x >= 0 ? 'más' : 'menos'}`;
+const vias = carreterasPublicadas.filter((x) => x.stats.ga).sort((a, b) => (b.stats.ga.max - b.stats.ga.min) - (a.stats.ga.max - a.stats.ga.min)).slice(0, 8);
+---
+<Guia slug="repostar-en-autopista" conDatos fuentes={[['Precios, direcciones y coordenadas por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>Hoy, una gasolinera de autopista cobra el diésel de media <strong>{mas(difMedia)}</strong> que una que está fuera de la red principal, ya descontada la diferencia de precios entre provincias. En un depósito de 50 litros son {eur(Math.abs(difMedia) * 50, 2)}. En gasolina 95 la diferencia es de {mas(dif95)}.</p>
+  <h2>Precio según el tipo de vía</h2>
+  <p>Hemos clasificado las gasolineras de España por su dirección oficial. La columna importante es la última: compara cada gasolinera con la media de <em>su propia provincia</em>, porque las autopistas no pasan por todas y comparar solo los precios medios mezclaría dos efectos.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Tipo de vía</th><th class="n">Gasolineras</th><th class="n">Gasóleo A</th><th class="n">Gasolina 95</th><th class="n">Diésel frente a su provincia (cént./l)</th></tr></thead>
+    <tbody>{ga.map((x) => <tr><td>{x.nombre}</td><td class="n">{num(x.n)}</td><td class="n">{eur(x.media)}</td><td class="n">{eur(de(g95, x.t)?.media)}</td><td class:list={['n', x.dif > 0 ? 'sube' : 'baja']}>{c(x.dif)}</td></tr>)}</tbody>
+  </table></div>
+  <h2>¿Hay una más barata cerca de la autopista?</h2>
+  <p>Casi siempre conviene mirarlo. Para cada una de las {num(diez.n)} gasolineras de autopista con precio de diésel hemos buscado la más barata de los alrededores:</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Distancia en línea recta</th><th class="n">Gasolineras de autopista con otra más barata</th><th class="n">Ahorro medio con la mejor</th><th class="n">En 50 litros</th></tr></thead>
+    <tbody>{cerca.map(([r, a]) => <tr><td>Hasta {r} km</td><td class="n">{num(a.con)} de {num(a.n)}</td><td class="n">{eur(a.ahorro)}/l</td><td class="n">{eur(a.ahorro == null ? null : a.ahorro * 50, 2)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Son distancias en línea recta: por carretera serán más, y en una autopista solo puedes salir en los enlaces. Si la vía es de peaje, comprueba antes si salir y volver a entrar cambia lo que pagas. Para saber si el rodeo merece la pena con tu coche, usa la <a href="/guias/compensa-desviarse-para-repostar/">calculadora de desvío</a>.</p>
+  <h2>Cómo evitar la gasolinera cara en un viaje</h2>
+  <ol>
+    <li><strong>Sal con el depósito lleno</strong> de una gasolinera barata de tu zona: búscala por <a href="/buscador/">municipio o cercanía</a>.</li>
+    <li><strong>Elige la parada antes de salir.</strong> Mira en la <a href="/carreteras/">página de tu carretera</a> el punto kilométrico y el precio de cada gasolinera, y decide en cuál paras.</li>
+    <li><strong>No apures la reserva.</strong> Si te quedas sin margen, tendrás que parar en la primera que aparezca, cueste lo que cueste.</li>
+    <li><strong>Si no llegas, echa solo lo necesario</strong> en la autopista y llena el depósito al salir.</li>
+  </ol>
+  {vias.length > 0 && <>
+    <h2>Carreteras donde más cambia el precio</h2>
+    <p>Dentro de una misma carretera también hay mucha diferencia. Estas son las que hoy tienen más distancia entre su gasolinera más barata y la más cara para el diésel:</p>
+    <div class="tabla"><table>
+      <thead><tr><th>Carretera</th><th class="n">Más barata</th><th class="n">Más cara</th><th class="n">Diferencia en 50 l</th></tr></thead>
+      <tbody>{vias.map((v) => <tr><td><a href={v.url}>{v.nombre}</a></td><td class="n">{eur(v.stats.ga.min)}</td><td class="n">{eur(v.stats.ga.max)}</td><td class="n">{eur((v.stats.ga.max - v.stats.ga.min) * 50, 2)}</td></tr>)}</tbody>
+    </table></div>
+  </>}
+  <h2>Cómo lo hemos calculado y qué límites tiene</h2>
+  <p>Contamos como gasolinera de autopista, autovía o nacional la que lo indica en su dirección oficial con su punto kilométrico. Algunas están en una vía de servicio o en un acceso, no en el área de servicio, y otras no ponen la carretera en la dirección, así que caen en «Resto». Las carreteras autonómicas con número de tres cifras (como A-315) también van en «Resto». La comparación por provincia usa las {provincias.length} provincias y ciudades autónomas, y las tablas se recalculan cada día con los precios publicados. Los descuentos con tarjeta o aplicación no aparecen en el precio oficial.</p>
+</Guia>

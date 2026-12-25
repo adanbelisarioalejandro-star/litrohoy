@@ -1,6 +1,6 @@
 {
-  "nota": "Tipos del Impuesto sobre Hidrocarburos (Ley 38/1992, art. 50.1, tarifa 1.ª): [tipo general, tipo especial] en euros por 1.000 litros; GLP (epígrafe 1.6) en euros por tonelada. IVA en %. 'normal' se aplica cuando ninguna rebaja temporal cubre la fecha. Cada periodo cita su norma. Revisado el 2026-11-16 con el BOE, la Agencia Tributaria y el IPC del INE (cláusulas de salvaguarda).",
-  "revisado": "2026-11-16",
+  "nota": "Tipos del Impuesto sobre Hidrocarburos (Ley 38/1992, art. 50.1, tarifa 1.ª): [tipo general, tipo especial] en euros por 1.000 litros; GLP (epígrafe 1.6) en euros por tonelada. IVA en %. 'normal' se aplica cuando ninguna rebaja temporal cubre la fecha. Cada periodo cita su norma. Revisado el 2026-12-25 con el BOE, la Agencia Tributaria y el IPC del INE (cláusulas de salvaguarda).",
+  "revisado": "2026-12-25",
   "normal": {
     "norma": "Ley 38/1992, de Impuestos Especiales, art. 50.1, y Ley 37/1992, del IVA, art. 90",
     "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1992-28741",
@@ -188,6 +188,33 @@
         "glp": 57.47
       },
       "detalle": "Rebaja de 20 céntimos en octubre. En noviembre y diciembre la norma preveía 13 y 6 céntimos, pero se mantienen los 20 porque el IPC de septiembre y de octubre superó el 15 % interanual en la gasolina (+27,5 % y +20,7 %), el gasóleo (+34,0 % y +36,2 %) y los combustibles líquidos (+64,7 % y +68,8 %) (INE)."
+    },
+    {
+      "desde": "2027-01-01",
+      "hasta": "2027-01-31",
+      "norma": "Real Decreto-ley 49/2026, de 21 de diciembre (art. 1)",
+      "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-26787",
+      "iva": 21,
+      "tipos": {
+        "g95": [
+          273.54,
+          49.15
+        ],
+        "g98": [
+          303.35,
+          50.57
+        ],
+        "ga": [
+          144.99,
+          34.01
+        ],
+        "gb": [
+          17.09,
+          3.91
+        ],
+        "glp": 57.47
+      },
+      "detalle": "El gasóleo mantiene la rebaja de 20 céntimos. La de la gasolina baja a 15 porque su IPC de noviembre no superó en más de un 15 % el de un año antes."
     }
   ]
 }

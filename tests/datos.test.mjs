@@ -79,10 +79,17 @@ test('fiscalidad: fichero válido, tipo vigente por fecha y aviso de caducidad',
   assert.equal(+hoy.ieh.g95.toFixed(5), 0.27269); // 231,15 + 41,54
   assert.equal(hoy.iva, 21);
   assert.equal(f.fiscal('2026-04-15').iva, 10); // RDL 7/2026
-  assert.equal(+f.fiscal('2027-01-05').ieh.ga.toFixed(5), 0.379); // sin rebaja: tipos normales de la Ley 38/1992
+  assert.equal(+f.fiscal('2027-01-05').ieh.g95.toFixed(5), 0.32269); // 273,54 + 49,15 (RDL 49/2026)
+  assert.equal(+f.fiscal('2027-02-05').ieh.ga.toFixed(5), 0.379); // sin rebaja: tipos normales de la Ley 38/1992
   assert.equal(f.estadoFiscal('2026-11-16').aviso, null);
-  assert.equal(f.estadoFiscal('2026-12-24').aviso, 'caduca');
-  assert.equal(f.estadoFiscal('2027-01-02').aviso, 'caducada');
+  assert.equal(f.estadoFiscal('2026-12-24').aviso, null); // ya está la prórroga de enero
+  assert.equal(f.estadoFiscal('2027-01-25').aviso, 'caduca');
+  assert.equal(f.estadoFiscal('2027-02-02').aviso, 'caducada');
+  assert.equal(f.proximoCambio('2026-11-16'), null); // aún faltan más de 15 días
+  const c = f.proximoCambio('2026-12-25');
+  assert.equal(+c.dif.g95.toFixed(4), 0.0605); // (322,69 − 272,69) × 1,21
+  assert.equal(+c.dif.ga.toFixed(4), 0);
+  assert.equal(f.proximoCambio('2027-01-01'), null);
   const malo = { normal: f.FISCAL.normal, periodos: [{ ...f.FISCAL.periodos[0], hasta: '2026-12-31' }, f.FISCAL.periodos[1]] };
   assert.match(f.validarFiscal(malo).join(), /solapa/);
 });

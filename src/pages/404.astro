@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import BuscaMunicipio from '../components/BuscaMunicipio.astro';
+---
+<Base title="Página no encontrada | LitroHoy" description="Esta página no existe o se ha retirado. Busca tu municipio para ver los precios de hoy." path="/404.html" noindex>
+  <h1>Esta página no existe</h1>
+  <p class="resumen">Puede que el enlace esté mal escrito o que la página se haya retirado. Busca tu municipio y te llevamos a sus precios de hoy.</p>
+  <BuscaMunicipio />
+  <p>También puedes ir a la <a href="/">portada</a>, a las <a href="/gasolineras/">provincias</a> o a las <a href="/guias/">guías</a>.</p>
+</Base>

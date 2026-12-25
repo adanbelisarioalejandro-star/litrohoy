@@ -1,5 +1,7 @@
-// Índice de guías (orden = orden de aparición). revisada: fecha de la última comprobación contra las fuentes.
+// Índice de guías (orden = orden de aparición). revisada: fecha de la última comprobación contra las fuentes; publicada: si no es del lanzamiento (16-11-2026).
 export const GUIAS = [
+  { slug: 'compensa-desviarse-para-repostar', titulo: '¿Compensa desviarse para repostar más barato?', descripcion: 'Calculadora y tabla con los kilómetros de más que puedes hacer según los litros, tu consumo y la diferencia de precio de hoy.', publicada: '2026-12-25', revisada: '2026-12-25' },
+  { slug: 'repostar-en-autopista', titulo: 'Repostar en autopista: cuánto más cuesta y cómo evitarlo', descripcion: 'Comparamos con datos oficiales de hoy el precio en autopistas, autovías, nacionales y fuera de ellas, y si hay una gasolinera más barata cerca.', publicada: '2026-12-25', revisada: '2026-12-25' },
   { slug: 'impuestos-gasolina-diesel', titulo: 'Cuántos impuestos pagas por cada litro de gasolina y diésel', descripcion: 'Desglose con los precios de hoy: impuesto sobre hidrocarburos e IVA, tipo normal y rebajas temporales de 2026 con sus fechas, y por qué Canarias, Ceuta y Melilla son distintas.', revisada: '2026-11-16' },
   { slug: 'mejor-dia-para-repostar', titulo: '¿Qué día de la semana es más barato repostar?', descripcion: 'Analizamos la media diaria de todas las gasolineras de España para ver si hay días más baratos.', revisada: '2026-11-16' },
   { slug: 'gasolineras-low-cost-vs-marcas', titulo: 'Gasolineras low cost frente a marcas tradicionales: cuánto se ahorra', descripcion: 'Comparamos el precio medio de cada marca con datos oficiales de hoy.', revisada: '2026-11-16' },

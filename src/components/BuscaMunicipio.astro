@@ -1,0 +1,39 @@
+---
+// Busca un municipio por su nombre: enlaza a su página o, si no la tiene, al buscador con sus gasolineras.
+---
+<form class="busca" role="search" action="/buscador/">
+  <label for="busca-q">Busca tu pueblo o ciudad</label>
+  <div class="busca-fila">
+    <input id="busca-q" name="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="Vigo, Getafe, Miranda de Ebro…" />
+    <a class="boton" href="/buscador/#cerca"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" /></svg>Cerca de mí</a>
+  </div>
+  <p class="busca-estado" role="status"></p>
+  <ul class="busca-res"></ul>
+</form>
+
+<script>
+  import { buscarMunicipios } from '../lib/buscar.mjs';
+  const f = document.querySelector<HTMLFormElement>('.busca')!;
+  const q = f.querySelector('input')!, estado = f.querySelector('.busca-estado')!, ul = f.querySelector('ul')!;
+  let datos: Promise<any> | undefined;
+  // si falla la descarga se olvida la promesa, para que el siguiente intento vuelva a pedirla
+  const carga = () => (datos ??= fetch('/datos/municipios.json').then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch((e) => { datos = undefined; throw e; }));
+  async function buscar() {
+    const texto = q.value;
+    if (texto.trim().length < 2) { ul.replaceChildren(); estado.textContent = ''; return; }
+    try {
+      const { prov, lista } = await carga();
+      if (texto !== q.value) return; // ya se ha escrito otra cosa
+      const res = buscarMunicipios(lista, texto);
+      ul.replaceChildren(...res.map(([nombre, p, url]: [string, string, string | null]) => {
+        const a = Object.assign(document.createElement('a'), { textContent: nombre, href: url ?? `${f.getAttribute('action')}?${new URLSearchParams({ p, m: nombre })}` });
+        a.append(Object.assign(document.createElement('small'), { textContent: prov[p] }));
+        const li = document.createElement('li'); li.append(a); return li;
+      }));
+      estado.textContent = res.length ? `${res.length} ${res.length === 1 ? 'municipio encontrado' : 'municipios encontrados'}` : 'No hay ningún municipio con gasolinera que se llame así. Prueba con el municipio al que pertenece o con «Cerca de mí».';
+    } catch { estado.textContent = 'No se ha podido cargar la lista de municipios. Comprueba tu conexión y vuelve a intentarlo.'; }
+  }
+  q.addEventListener('focus', () => carga().catch(() => {}), { once: true });
+  q.addEventListener('input', buscar);
+  f.addEventListener('submit', async (e) => { e.preventDefault(); await buscar(); ul.querySelector('a')?.click(); });
+</script>

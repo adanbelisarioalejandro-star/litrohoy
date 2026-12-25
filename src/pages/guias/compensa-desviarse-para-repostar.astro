@@ -1,0 +1,50 @@
+---
+import Guia from '../../components/Guia.astro';
+import { nacional, eur, num, dispersionMunicipal, MIN_GASOLINERAS_COMPARAR } from '../../lib/datos.mjs';
+const p = nacional.stats.ga.media;
+const CONSUMO = 6;
+// km de más con los que el combustible gastado iguala al ahorro
+const limite = (litros, dif, consumo = CONSUMO) => (litros * dif) / ((consumo / 100) * (p - dif));
+const DIFS = [0.02, 0.05, 0.1, 0.15, 0.2], LITROS = [20, 35, 50];
+const local = dispersionMunicipal.mediaMin;
+---
+<Guia slug="compensa-desviarse-para-repostar" conDatos fuentes={[['Precios por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>Desviarte compensa si lo que ahorras en el depósito es más de lo que gastas en llegar hasta allí. Con un coche que gasta {CONSUMO} l/100 km, llenar 50 litros a 10 céntimos menos te ahorra {eur(5, 2)}, y cada 10 km de más te cuestan unos {eur((CONSUMO / 10) * (p - 0.1), 2)} de diésel con el precio medio de hoy.</p>
+  <section class="herramienta" id="desvio">
+    <h2 style="margin-top:0">Calculadora de desvío</h2>
+    <label>Precio en la gasolinera que te pilla de paso (€/l) <input name="a" type="number" inputmode="decimal" min="0.3" max="5" step="0.001" value={p.toFixed(3)} /></label>
+    <label>Precio en la más barata (€/l) <input name="b" type="number" inputmode="decimal" min="0.3" max="5" step="0.001" value={(p - local).toFixed(3)} /></label>
+    <label>Litros que vas a echar <input name="l" type="number" inputmode="decimal" min="1" max="200" step="1" value="50" /></label>
+    <label>Kilómetros de más, contando ida y vuelta <input name="km" type="number" inputmode="decimal" min="0" max="500" step="0.5" value="6" /></label>
+    <label>Consumo de tu coche (l/100 km) <input name="c" type="number" inputmode="decimal" min="1" max="40" step="0.1" value={CONSUMO} /></label>
+    <output aria-live="polite"></output>
+  </section>
+  <script is:inline>
+    (() => { const s = document.getElementById('desvio'), v = (n) => +s.querySelector(`[name=${n}]`).value, o = s.querySelector('output');
+      const e = (x) => x.toLocaleString('es-ES', { style: 'currency', currency: 'EUR' }), n = (x) => x.toFixed(1).replace('.', ',');
+      const f = () => { const a = v('a'), b = v('b'), l = v('l'), km = v('km'), c = v('c');
+        if (!(a > 0 && b > 0 && l > 0 && c > 0 && km >= 0)) { o.textContent = 'Revisa los datos: todos tienen que ser mayores que cero.'; return; }
+        if (b >= a) { o.textContent = 'La segunda gasolinera no es más barata: no compensa desviarse.'; return; }
+        const ahorro = (a - b) * l, coste = km * c / 100 * b, neto = ahorro - coste, tope = ahorro / (c / 100 * b);
+        o.innerHTML = `<strong>${neto > 0 ? `Compensa: ganas ${e(neto)}` : `No compensa: pierdes ${e(-neto)}`}</strong>. Ahorras ${e(ahorro)} en el surtidor y gastas ${e(coste)} en el desvío. El límite está en ${n(tope)} km de más.`; };
+      s.addEventListener('input', f); f(); })();
+  </script>
+  <h2>Cuántos kilómetros de más puedes hacer</h2>
+  <p>Esta tabla da el límite: con esos kilómetros de más, contando ida y vuelta, ni ganas ni pierdes. Está calculada con {CONSUMO} l/100 km y el precio medio del diésel de hoy ({eur(p)}/l).</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Diferencia de precio</th>{LITROS.map((l) => <th class="n">Si echas {l} l</th>)}</tr></thead>
+    <tbody>{DIFS.map((d) => <tr><td>{num(d * 100)} céntimos por litro</td>{LITROS.map((l) => <td class="n">{num(limite(l, d), 1)} km</td>)}</tr>)}</tbody>
+  </table></div>
+  <p>Para que de verdad valga la pena, quédate bastante por debajo: a la mitad del límite solo ganas la mitad del ahorro, y no hemos contado tu tiempo ni el desgaste del coche.</p>
+  <h2>La diferencia que hay hoy dentro de un mismo municipio</h2>
+  <p>En los {num(dispersionMunicipal.n)} municipios con {MIN_GASOLINERAS_COMPARAR} o más gasolineras con diésel, la más barata está hoy de media {num(local * 100, 1)} céntimos por litro por debajo del precio medio local, y {num(dispersionMunicipal.maxMin * 100, 1)} por debajo de la más cara. Con 50 litros, cambiar una gasolinera de precio medio por la más barata ahorra {eur(local * 50, 2)}, lo que cubre hasta {num(limite(50, local), 0)} km de más. Por eso cruzar la ciudad suele compensar. Si vas a otro municipio solo para repostar, haz antes la cuenta: cada kilómetro de más se come parte del ahorro.</p>
+  <h2>Tres reglas prácticas</h2>
+  <ul>
+    <li><strong>Reposta de camino.</strong> Si la gasolinera barata está en una ruta que ya haces, los kilómetros de más son casi cero y todo el ahorro es para ti.</li>
+    <li><strong>Desvíate con el depósito casi vacío.</strong> El desvío cuesta lo mismo eches 15 litros o 50, así que conviene llenar.</li>
+    <li><strong>Cuenta la ida y la vuelta.</strong> Una gasolinera a 5 km fuera de tu ruta son 10 km de más.</li>
+  </ul>
+  <h2>Cómo se calcula</h2>
+  <p>Ahorro en el surtidor = (precio de paso − precio barato) × litros. Coste del desvío = kilómetros de más × consumo ÷ 100 × precio barato. Si el primero es mayor que el segundo, compensa. Para afinar, usa el <a href="/guias/calcular-consumo-real/">consumo real de tu coche</a>, no el homologado.</p>
+  <p>Encuentra los precios de tu zona con el <a href="/buscador/">buscador</a>. Si vas a hacer un viaje largo, mira también <a href="/guias/repostar-en-autopista/">cuánto más cuesta repostar en autopista</a>.</p>
+</Guia>

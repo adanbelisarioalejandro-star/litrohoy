@@ -6,9 +6,10 @@ import Grafico from '../../../components/Grafico.astro';
 import TablaEstaciones from '../../../components/TablaEstaciones.astro';
 import Calculadora from '../../../components/Calculadora.astro';
 import Anuncio from '../../../components/Anuncio.astro';
+import MasBaratas from '../../../components/MasBaratas.astro';
 import Mapa from '../../../components/Mapa.astro';
 import Analisis90 from '../../../components/Analisis90.astro';
-import { num, municipiosPublicados, munPorId, provPorId, ccaaPorId, municipios, serieMunicipio, serieProvincia, ultimosDias,
+import { num, signo, municipiosPublicados, munPorId, provPorId, ccaaPorId, municipios, serieMunicipio, serieProvincia, ultimosDias,
   variacion, eur, pct, comparar, tendencia, titulo, direccion, fechaLarga, FECHA, NOMBRE } from '../../../lib/datos.mjs';
 
 export function getStaticPaths() {
@@ -44,6 +45,7 @@ const jsonld = [{
 <Base title={title} description={description} jsonld={jsonld} noindex={m.retirada}>
   <Migas items={[...(c.uni ? [] : [[c.nombre, c.url]]), [p.nombre, p.url], [m.nombre, m.url]]} />
   <h1>Gasolineras en {m.nombre}: precio de la gasolina y el diésel hoy</h1>
+  <MasBaratas stats={s} est={m.est} zona={m.nombre} />
   <p class="resumen">
     {`Hoy, ${fechaLarga(FECHA)}, hay `}<strong>{num(n)} gasolineras</strong>{` con precios publicados en ${m.nombre}${m.nombre !== p.nombre ? ` (${p.nombre})` : ''}.`}{m.est.length - n === 1 && ' Otra no publica precio de gasolina, diésel ni GLP.'}{m.est.length - n > 1 && ` Otras ${num(m.est.length - n)} no publican precio de gasolina, diésel ni GLP.`}
     {s.ga && <>El gasóleo A cuesta de media <strong>{eur(s.ga.media)}/l</strong>, {comparar(s.ga.media, p.stats.ga?.media, ref)}. </>}
@@ -54,10 +56,10 @@ const jsonld = [{
   <div class="cifras">
     {['g95', 'ga', 'g98', 'glp'].filter((f) => s[f]).map((f) => {
       const v = variacion(serieMunicipio(m.id, f), 7);
-      return <div class="cifra"><small>{NOMBRE[f]} · media</small><strong>{eur(s[f].media)}</strong><br />
-        <em>mín. {eur(s[f].min)}</em>{v != null && <em class={v > 0 ? 'sube' : 'baja'}> · 7 días {pct(v)}</em>}</div>;
+      return <div class="cifra"><small>{NOMBRE[f]} · media</small><strong>{eur(s[f].media)}</strong>
+        <em>desde {eur(s[f].min)}</em>{v != null && <em class={signo(v)}>{pct(v)} en 7 días</em>}</div>;
     })}
-    {puesto > 0 && <div class="cifra"><small>Puesto en {p.nombre}</small><strong>{puesto}.º de {rivales.length}</strong><br /><em>municipios más baratos ({principal === 'ga' ? 'diésel' : 'gasolina 95'})</em></div>}
+    {puesto > 0 && <div class="cifra"><small>Puesto en {p.nombre}</small><strong>{puesto}.º de {rivales.length}</strong><em>municipios más baratos ({principal === 'ga' ? 'diésel' : 'gasolina 95'})</em></div>}
   </div>
 
   <h2>Precios de todas las gasolineras de {m.nombre}</h2>
