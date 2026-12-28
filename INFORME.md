@@ -1,19 +1,19 @@
 # Informe semanal del bot
 
-_Generado automáticamente el 2026-12-21. Datos de precios del 2026-12-20 (11565 estaciones)._
+_Generado automáticamente el 2026-12-28. Datos de precios del 2026-12-28 (11520 estaciones)._
 
 ## Páginas
 | Concepto | Valor |
 |---|---|
-| Páginas revisadas por el control de calidad | 542 |
+| Páginas revisadas por el control de calidad | 595 |
 | Páginas con fallos de calidad | 0 |
-| Municipios publicados | 385 |
+| Municipios publicados | 425 |
 | Municipios nuevos esta semana | 40 |
-| Municipios aptos pendientes de publicar | 685 |
+| Municipios aptos pendientes de publicar | 640 |
 | Municipios bloqueados por el control de calidad | 0 |
 | Municipios retirados del índice (sin visitas 90 días) | 0 |
 
-Nuevos: /gasolineras/caceres/moraleja/, /gasolineras/castellon/nules/, /gasolineras/castellon/cabanes/, /gasolineras/ciudad-real/la-solana/, /gasolineras/ciudad-real/membrilla/, /gasolineras/cordoba/montilla/, /gasolineras/las-palmas/teguise/, /gasolineras/salamanca/santa-marta-de-tormes/, /gasolineras/salamanca/villares-de-la-reina/, /gasolineras/santa-cruz-de-tenerife/arafo/, /gasolineras/santa-cruz-de-tenerife/guia-de-isora/, /gasolineras/cantabria/castro-urdiales/, /gasolineras/sevilla/coria-del-rio/, /gasolineras/sevilla/los-palacios-y-villafranca/, /gasolineras/sevilla/lora-del-rio/, /gasolineras/sevilla/moron-de-la-frontera/, /gasolineras/sevilla/estepa/, /gasolineras/sevilla/bormujos/, /gasolineras/sevilla/mairena-del-aljarafe/, /gasolineras/tarragona/el-vendrell/, /gasolineras/valencia/albal/, /gasolineras/valencia/l-eliana/, /gasolineras/valencia/tavernes-de-la-valldigna/, /gasolineras/valencia/pucol/, /gasolineras/valencia/carlet/, /gasolineras/valencia/algemesi/, /gasolineras/zaragoza/ejea-de-los-caballeros/, /gasolineras/alicante/petrer/, /gasolineras/alicante/rojales/, /gasolineras/alicante/almoradi/, /gasolineras/alicante/benissa/, /gasolineras/alicante/pedreguer/, /gasolineras/almeria/cuevas-del-almanzora/, /gasolineras/almeria/vera/, /gasolineras/illes-balears/sant-antoni-de-portmany/, /gasolineras/barcelona/barbera-del-valles/, /gasolineras/barcelona/sant-vicenc-dels-horts/, /gasolineras/barcelona/martorell/, /gasolineras/barcelona/cubelles/, /gasolineras/burgos/briviesca/
+Nuevos: /gasolineras/cordoba/priego-de-cordoba/, /gasolineras/a-coruna/ordes/, /gasolineras/cuenca/tarancon/, /gasolineras/girona/lloret-de-mar/, /gasolineras/girona/castello-d-empuries/, /gasolineras/girona/banyoles/, /gasolineras/granada/santa-fe/, /gasolineras/guadalajara/cabanillas-del-campo/, /gasolineras/gipuzkoa/arrasate-mondragon/, /gasolineras/gipuzkoa/bergara/, /gasolineras/gipuzkoa/usurbil/, /gasolineras/huelva/almonte/, /gasolineras/jaen/torre-del-campo/, /gasolineras/jaen/la-carolina/, /gasolineras/lleida/tarrega/, /gasolineras/lugo/ribadeo/, /gasolineras/lugo/vilalba/, /gasolineras/madrid/san-lorenzo-de-el-escorial/, /gasolineras/madrid/meco/, /gasolineras/madrid/tres-cantos/, /gasolineras/madrid/algete/, /gasolineras/madrid/mejorada-del-campo/, /gasolineras/malaga/rincon-de-la-victoria/, /gasolineras/murcia/los-alcazares/, /gasolineras/murcia/las-torres-de-cotillas/, /gasolineras/murcia/cehegin/, /gasolineras/murcia/la-union/, /gasolineras/navarra/berrioplano/, /gasolineras/navarra/altsasu-alsasua/, /gasolineras/navarra/egues/, /gasolineras/asturias/llanes/, /gasolineras/pontevedra/silleda/, /gasolineras/pontevedra/vilanova-de-arousa/, /gasolineras/pontevedra/ponteareas/, /gasolineras/salamanca/ciudad-rodrigo/, /gasolineras/santa-cruz-de-tenerife/tacoronte/, /gasolineras/cantabria/santa-cruz-de-bezana/, /gasolineras/cantabria/cartes/, /gasolineras/sevilla/osuna/, /gasolineras/barcelona/castelldefels/
 
 ## Errores y avisos
 - Medición: Search Console no conectado (faltan GSC_CREDENTIALS/GSC_SITE)
@@ -39,3 +39,4 @@ AdSense aún no conectado (ver PENDIENTE.md).
 | 2026-11-23 | 0 | 0 | — |
 | 2026-11-30 | 0 | 0 | — |
 | 2026-12-21 | 0 | 0 | — |
+| 2026-12-28 | 0 | 0 | — |

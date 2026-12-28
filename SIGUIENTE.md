@@ -1,6 +1,6 @@
 # Siguiente: mejoras que el bot no puede hacer solo
 
-_Actualizado automáticamente el 2026-12-21, por orden de impacto en ingresos (visitas reales × valor de los anuncios)._
+_Actualizado automáticamente el 2026-12-28, por orden de impacto en ingresos (visitas reales × valor de los anuncios)._
 
 1. **AdSense**: crear un bloque de anuncios adaptable y definir PUBLIC_ADSENSE_SLOT.
 2. **Search Console**: conectarlo (solo lectura) para que el bot mida visitas y mejore páginas.
