@@ -1,0 +1,51 @@
+---
+import Guia from '../../components/Guia.astro';
+import { eur, num } from '../../lib/datos.mjs';
+import { ciudades, MIN_CIUDAD } from '../../lib/comparas.mjs';
+const ga = ciudades('ga'), g95 = ciudades('g95');
+// Canarias, Ceuta y Melilla tienen otros impuestos: van aparte para comparar en igualdad de condiciones
+const FUERA = ['35', '38', '51', '52'];
+const pen = (l) => l.filter((m) => !FUERA.includes(m.prov)), otras = ga.filter((m) => FUERA.includes(m.prov));
+const P = pen(ga), P95 = pen(g95);
+const rango = (m, f) => m.stats[f].max - m.stats[f].min;
+const disp = [...P].sort((a, b) => rango(b, 'ga') - rango(a, 'ga'));
+const entre = P.at(-1).stats.ga.media - P[0].stats.ga.media;
+const mediaRango = P.reduce((s, m) => s + rango(m, 'ga'), 0) / P.length;
+const Nom = (m) => m.nombre.split('/')[0];
+const caraEnBarata = P[0].stats.ga.max, barataEnCara = P.at(-1).stats.ga.min;
+---
+<Guia slug="ciudades-gasolina-mas-barata" conDatos fuentes={[['Precios por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>Entre las {num(P.length)} ciudades y municipios de la Península y Baleares con {MIN_CIUDAD} o más gasolineras de diésel, la más barata hoy es <strong>{P[0].nombre}</strong>, con {eur(P[0].stats.ga.media)}/l de media, y la más cara, <strong>{P.at(-1).nombre}</strong>, con {eur(P.at(-1).stats.ga.media)}/l. En gasolina 95 la más barata es {P95[0].nombre} ({eur(P95[0].stats.g95.media)}/l).</p>
+  <h2>Las diez con el diésel más barato</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Ciudad</th><th class="n">Precio medio</th><th class="n">La más barata</th><th class="n">La más cara</th><th class="n">Gasolineras</th></tr></thead>
+    <tbody>{P.slice(0, 10).map((m) => <tr><td><a href={m.url}>{m.nombre}</a></td><td class="n">{eur(m.stats.ga.media)}</td><td class="n">{eur(m.stats.ga.min)}</td><td class="n">{eur(m.stats.ga.max)}</td><td class="n">{num(m.stats.ga.n)}</td></tr>)}</tbody>
+  </table></div>
+  <h2>Las diez con el diésel más caro</h2>
+  <div class="tabla"><table>
+    <thead><tr><th>Ciudad</th><th class="n">Precio medio</th><th class="n">La más barata</th><th class="n">La más cara</th><th class="n">Gasolineras</th></tr></thead>
+    <tbody>{P.slice(-10).reverse().map((m) => <tr><td><a href={m.url}>{m.nombre}</a></td><td class="n">{eur(m.stats.ga.media)}</td><td class="n">{eur(m.stats.ga.min)}</td><td class="n">{eur(m.stats.ga.max)}</td><td class="n">{num(m.stats.ga.n)}</td></tr>)}</tbody>
+  </table></div>
+  <h2>Importa más la gasolinera que la ciudad</h2>
+  <p>Entre la ciudad más barata y la más cara hay {num(entre * 100, 1)} céntimos por litro. Pero dentro de una misma ciudad de la lista, entre su gasolinera más cara y la más barata hay de media {num(mediaRango * 100, 1)} céntimos. {mediaRango > entre ? 'Es decir, la diferencia dentro de tu ciudad suele ser mayor que la que hay entre ciudades.' : 'Hoy la diferencia entre ciudades es la mayor de las dos.'}</p>
+  {barataEnCara < caraEnBarata && <p>Un ejemplo de hoy: en {Nom(P.at(-1))}, la ciudad más cara, hay una gasolinera a {eur(barataEnCara)}/l, por debajo de los {eur(caraEnBarata)}/l que cobra la más cara de {Nom(P[0])}, la ciudad más barata.</p>}
+  <h2>Ciudades donde más compensa comparar</h2>
+  <p>En estas hay más distancia entre la gasolinera más barata y la más cara, y por tanto es donde más pierdes si paras en la primera que ves:</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Ciudad</th><th class="n">Diferencia por litro</th><th class="n">En un depósito de 50 litros</th></tr></thead>
+    <tbody>{disp.slice(0, 8).map((m) => <tr><td><a href={m.url}>{m.nombre}</a></td><td class="n">{eur(rango(m, 'ga'))}</td><td class="n">{eur(rango(m, 'ga') * 50, 2)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Donde menos cambia es en {Nom(disp.at(-1))}: {num(rango(disp.at(-1), 'ga') * 100, 1)} céntimos entre la más barata y la más cara.</p>
+  {otras.length > 0 && <>
+    <h2>Canarias, Ceuta y Melilla van aparte</h2>
+    <p>Allí no se aplica el IVA y el impuesto sobre el carburante es otro, así que el litro sale más barato por los impuestos y no por la competencia (lo explicamos en la <a href="/guias/impuestos-gasolina-diesel/">guía de impuestos</a>). {otras.map((m, i) => <>{i > 0 && (i === otras.length - 1 ? ' y ' : ', ')}<a href={m.url}>{m.nombre}</a> está a {eur(m.stats.ga.media)}/l</>)}.</p>
+  </>}
+  <h2>Cómo leer esta clasificación</h2>
+  <ul>
+    <li><strong>Es la media de las gasolineras, no de los litros vendidos.</strong> Una gasolinera pequeña cuenta igual que una enorme.</li>
+    <li><strong>Usa el término municipal.</strong> Un polígono con cadenas baratas al otro lado del límite cuenta para el municipio vecino, aunque lo uses a diario.</li>
+    <li><strong>No incluye descuentos.</strong> Los de tarjeta o aplicación no aparecen en el precio oficial.</li>
+    <li><strong>Cambia cada día.</strong> Dos ciudades separadas por menos de medio céntimo pueden intercambiar su puesto mañana.</li>
+  </ul>
+  <p>¿Tu municipio no llega a {MIN_CIUDAD} gasolineras? Búscalo en el <a href="/buscador/">buscador</a>: están todos los que tienen alguna.</p>
+</Guia>

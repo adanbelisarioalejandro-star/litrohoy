@@ -6,7 +6,7 @@ import TablaEstaciones from '../../components/TablaEstaciones.astro';
 import Mapa from '../../components/Mapa.astro';
 import Calculadora from '../../components/Calculadora.astro';
 import Anuncio from '../../components/Anuncio.astro';
-import { num, carreterasPublicadas, provPorId, nacional, eur, comparar, titulo, nombreMunicipio, fechaLarga, stats, FECHA, NOMBRE } from '../../lib/datos.mjs';
+import { carreteraAlIndice, num, carreterasPublicadas, provPorId, nacional, eur, comparar, titulo, nombreMunicipio, fechaLarga, stats, FECHA, NOMBRE } from '../../lib/datos.mjs';
 
 export function getStaticPaths() {
   return carreterasPublicadas.map((c) => ({ params: { carretera: c.slug }, props: { c } }));
@@ -31,7 +31,7 @@ const km = (v) => v.toLocaleString('es-ES', { useGrouping: 'always' });
 const title = `Gasolineras de la ${c.nombre}: precios hoy por kilómetro`;
 const description = `Las ${num(c.est.length)} gasolineras de la ${c.nombre} ordenadas por punto kilométrico, con el precio de hoy. ${NOMBRE[principal]} desde ${eur(s[principal].min)}/l en el km ${km(baratas[0].km)}.`;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={!carreteraAlIndice(c)}>
   <Migas items={[['Carreteras', '/carreteras/'], [c.nombre, c.url]]} />
   <h1>Gasolineras de la {c.nombre}: precio de hoy por punto kilométrico</h1>
   <p class="resumen">

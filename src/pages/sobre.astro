@@ -17,7 +17,7 @@ import { estaciones, municipiosPublicados, provincias, FECHAS_HIST } from '../li
     <p>Desde la Orden ITC/2308/2007, quienes gestionan una gasolinera en España están obligados a comunicar sus precios al Ministerio cada lunes y siempre que los cambien, y el Ministerio los publica como datos abiertos. Cada día se descargan de forma automática los precios de las {estaciones.length.toLocaleString('es-ES', { useGrouping: 'always' })} estaciones terrestres con precio publicado, se comprueba que el formato es correcto y se recalculan todas las páginas. Se guarda un resumen diario por municipio para mostrar la evolución: ahora mismo hay {FECHAS_HIST.length} días de histórico.</p>
     <h2>Qué encontrarás</h2>
     <ul>
-      <li>Precios de hoy y comparativa en las {provincias.length} provincias, en cada comunidad autónoma y en {municipiosPublicados.length} municipios (se añaden más cada semana cuando hay datos suficientes).</li>
+      <li>Precios de hoy y comparativa en las {provincias.length} provincias, en cada comunidad autónoma y en {municipiosPublicados.length} municipios (el resto se consulta en el <a href="/buscador/">buscador</a>).</li>
       <li>Rankings por marca, gráficos de evolución y un <a href="/buscador/">buscador por cercanía</a>.</li>
       <li><a href="/guias/">Guías</a> sobre impuestos, tipos de carburante y ahorro, con cada dato contrastado con su fuente oficial.</li>
     </ul>

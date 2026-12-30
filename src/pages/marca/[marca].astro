@@ -5,7 +5,7 @@ import Migas from '../../components/Migas.astro';
 import Fuente from '../../components/Fuente.astro';
 import TablaEstaciones from '../../components/TablaEstaciones.astro';
 import Anuncio from '../../components/Anuncio.astro';
-import { num, marcas, nacional, eur, comparar, NOMBRE } from '../../lib/datos.mjs';
+import { marcaAlIndice, num, marcas, nacional, eur, comparar, NOMBRE } from '../../lib/datos.mjs';
 
 export function getStaticPaths() {
   return marcas.map((m) => ({ params: { marca: m.slug }, props: { clave: m.clave } }));
@@ -20,7 +20,7 @@ const orden = [...m.est].sort((a, b) => (a.ga ?? 9) - (b.ga ?? 9));
 const title = tituloSeo(`Precio de la gasolina y el diésel en gasolineras ${m.nombre} hoy`, `Precio de la gasolina en ${m.nombre} hoy`);
 const description = `${m.nombre}: ${num(m.est.length)} gasolineras en España. Diésel a ${eur(s.ga?.media)}/l y gasolina 95 a ${eur(s.g95?.media)}/l de media hoy. Comparativa con otras marcas y por provincias.`;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex={!marcaAlIndice(m)}>
   <Migas items={[['Marcas', '/marcas/'], [m.nombre, m.url]]} />
   <h1>Precios en las gasolineras {m.nombre}</h1>
   <p class="resumen">

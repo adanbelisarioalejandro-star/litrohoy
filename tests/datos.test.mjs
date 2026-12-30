@@ -125,3 +125,22 @@ test('análisis de 90 días: mínimos, días bajo la referencia y día de la sem
   const plana = analizar(serie.map(([d, v]) => [d, v === 1.49 ? 1.499 : 1.5]), ref);
   assert.equal(plana.semana.claro, false);
 });
+
+test('índice de Google: solo páginas con muchas gasolineras que comparar', () => {
+  const est = (n) => Array.from({ length: n }, () => ({}));
+  assert.equal(d.municipioAlIndice({ est: est(20), retirada: false }), true);
+  assert.equal(d.municipioAlIndice({ est: est(19), retirada: false }), false);
+  assert.equal(d.municipioAlIndice({ est: est(50), retirada: true }), false);
+  assert.equal(d.carreteraAlIndice({ conPrecio: 19 }), false);
+  assert.equal(d.marcaAlIndice({ est: est(100) }), true);
+});
+
+test('comparas: horario 24 horas, cierre en domingo y cadenas de supermercado', async () => {
+  const c = await import('../src/lib/comparas.mjs');
+  assert.ok(c.abre24('L-D: 24H')); assert.ok(c.abre24('L-D: 00:00-23:59'));
+  assert.ok(!c.abre24('L: 24H')); assert.ok(!c.abre24('L-D: 06:00-22:00'));
+  assert.ok(c.cierraDomingo('L-S: 06:00-22:00')); assert.ok(c.cierraDomingo('L-V: 06:00-22:00'));
+  assert.ok(!c.cierraDomingo('L-D: 06:00-22:00')); assert.ok(!c.cierraDomingo('L-S: 06:00-22:00; D: 07:00-22:00'));
+  assert.equal(c.cadenaSuper('E.LECLERC LEON'), 'E.Leclerc'); assert.equal(c.cadenaSuper('Alcampo, S.A.'), 'Alcampo');
+  assert.equal(c.cadenaSuper('ONAINDIA LOWCOST'), null); assert.equal(c.cadenaSuper('REPSOL'), null);
+});

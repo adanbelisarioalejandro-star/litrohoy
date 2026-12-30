@@ -5,7 +5,7 @@ const SITIO = 'LitroHoy';
 const vistaPrevia = !!process.env.BASE_PATH; // github.io sin dominio: que Google no la indexe todavía
 const site = Astro.site!.href.replace(/\/$/, '');
 const canonical = site + path;
-const adsId = import.meta.env.PUBLIC_ADSENSE_ID; // ca-pub-XXXXXXXXXXXXXXXX (vacío hasta que AdSense apruebe)
+const adsId = noindex ? undefined : import.meta.env.PUBLIC_ADSENSE_ID; // sin anuncios en páginas fuera del índice · ca-pub-XXXXXXXXXXXXXXXX (vacío hasta que AdSense apruebe)
 const ld = [{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITIO, url: site + '/', inLanguage: 'es-ES',
   publisher: { '@type': 'Organization', name: SITIO, url: site + '/', logo: site + '/icono-180.png' } }, ...jsonld];
 // [enlace, texto, otras secciones que cuelgan de él]

@@ -75,11 +75,11 @@ ${tareas.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 }
 
 if (process.argv[1]?.endsWith('informe.mjs')) {
-  const { municipios, motivosNoApta, FECHA, estaciones } = await import('../src/lib/datos.mjs');
+  const { municipios, motivosNoApta, municipioAlIndice, FECHA, estaciones } = await import('../src/lib/datos.mjs');
   const bloq = leer(`${D}/bloqueadas.json`, {});
   const { informe, siguiente } = generar({
     hoy: new Date().toISOString().slice(0, 10), fechaDatos: FECHA, nEstaciones: estaciones.length, municipios,
-    candidatos: municipios.filter((m) => !m.publicada && !bloq[m.id] && !motivosNoApta(m).length).length,
+    candidatos: municipios.filter((m) => !m.publicada && !bloq[m.id] && !motivosNoApta(m).length && municipioAlIndice(m)).length,
     qc: leer(`${D}/qc.json`, null), met: leer(`${D}/metricas.json`, null), bloq, retiradas: leer(`${D}/retiradas.json`, []),
     avisos: existsSync('aviso.md') ? readFileSync('aviso.md', 'utf8') : '', env: process.env,
   });

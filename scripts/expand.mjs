@@ -38,12 +38,13 @@ export function bloqueadoReciente(bloq, id, hoy) {
 }
 
 if (process.argv[1]?.endsWith('expand.mjs')) {
-  const { municipios, motivosNoApta, carreteras, FECHA } = await import('../src/lib/datos.mjs');
+  const { municipios, motivosNoApta, carreteras, FECHA, municipioAlIndice, carreteraAlIndice } = await import('../src/lib/datos.mjs');
+  // Solo se amplía con páginas que merezcan ir al índice (ver MIN_ESTACIONES_INDICE): nada de páginas casi iguales
   const fPub = `${D}/publicadas.json`;
   const pub = json(fPub, { municipios: {} });
   const bloq = json(`${D}/bloqueadas.json`, {});
   const inicial = process.argv.includes('--inicial');
-  const candidatos = municipios.filter((m) => !(m.id in pub.municipios) && !bloqueadoReciente(bloq, m.id, FECHA) && !motivosNoApta(m).length);
+  const candidatos = municipios.filter((m) => !(m.id in pub.municipios) && !bloqueadoReciente(bloq, m.id, FECHA) && !motivosNoApta(m).length && municipioAlIndice(m));
   const elegidos = inicial
     ? candidatos.filter((m) => m.est.length >= 10)
     : elegir(candidatos, puntuacionProvincias(json(`${D}/metricas.json`, null), municipios), cupoSemanal(pub.municipios, FECHA));
@@ -52,7 +53,7 @@ if (process.argv[1]?.endsWith('expand.mjs')) {
   for (const m of elegidos) console.log(`  + ${m.url}`);
   // carreteras: cupo propio de 10 por semana; ya vienen filtradas por datos suficientes y ordenadas por nº de gasolineras
   pub.carreteras ??= {};
-  const candC = carreteras.filter((c) => !(c.id in pub.carreteras) && !bloqueadoReciente(bloq, `c:${c.id}`, FECHA));
+  const candC = carreteras.filter((c) => carreteraAlIndice(c) && !(c.id in pub.carreteras) && !bloqueadoReciente(bloq, `c:${c.id}`, FECHA));
   const elegC = candC.slice(0, cupoSemanal(pub.carreteras, FECHA, MAX_CARRETERAS_SEMANA));
   for (const c of elegC) pub.carreteras[c.id] = FECHA;
   console.log(`Publicadas ${elegC.length} carreteras nuevas (total ${Object.keys(pub.carreteras).length}; aptas restantes ${candC.length - elegC.length})`);

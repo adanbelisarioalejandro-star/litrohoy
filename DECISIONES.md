@@ -120,3 +120,9 @@ Evalué 5 nichos con datos públicos y gratuitos (puntuación de 1 a 5; valor pu
 - **Longitud**: 101 títulos pasaban de 62 caracteres y Google los recorta. `src/lib/seo.mjs` elige la primera versión que cabe; el H1 y el texto de la página conservan el nombre completo del municipio.
 - **Guías**: `seo` en `guias.mjs` da un título corto con las palabras que se buscan, sin cambiar el de la página.
 - **Informe semanal**: el actual y los archivados ya no comparten la misma forma de título.
+
+## 16. Menos páginas en Google y más análisis propio (30-12-2026)
+- **Motivo**: AdSense rechazó el sitio dos veces por «contenido de poco valor». Medido: unas 560 de 588 páginas salían de cinco plantillas y compartían de media entre el 50 % y el 65 % del texto. El vídeo de AdSense que enlaza el correo pide código correcto, web accesible, contenido original y no repetido, y navegación clara; solo fallaba el contenido.
+- **Índice**: solo municipios y carreteras con 20+ gasolineras, marcas con 100+, provincias y guías. El resto sigue en línea para quien llega por el buscador, con `noindex` y sin código de anuncios. Coste bajo: en todo diciembre la web tuvo 2 clics desde Google.
+- **Crecimiento**: `expand.mjs` ya no publica páginas que no irían al índice.
+- **Cuatro guías con datos propios** (`src/lib/comparas.mjs`): 24 horas, ciudades, supermercados y competencia. Cada gasolinera se compara con la media de su provincia.

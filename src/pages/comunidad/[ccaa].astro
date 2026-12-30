@@ -18,7 +18,7 @@ const tend = tendencia(serieCCAA(c.id, 'ga'));
 const title = `Precio de la gasolina y el diésel en ${c.nombre} hoy`;
 const description = `Precio medio hoy en ${c.nombre}: diésel ${eur(s.ga?.media)}/l y gasolina 95 ${eur(s.g95?.media)}/l en ${num(c.est.length)} gasolineras. Comparativa por provincias e histórico.`;
 ---
-<Base title={title} description={description}>
+<Base title={title} description={description} noindex>
   <Migas items={[[c.nombre, c.url]]} />
   <h1>Precio de los carburantes en {c.nombre}</h1>
   <p class="resumen">

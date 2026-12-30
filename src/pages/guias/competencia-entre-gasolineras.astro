@@ -1,0 +1,32 @@
+---
+import Guia from '../../components/Guia.astro';
+import { eur, num, municipios } from '../../lib/datos.mjs';
+import { porCompetencia } from '../../lib/comparas.mjs';
+const ga = porCompetencia('ga'), g95 = porCompetencia('g95');
+const una = ga[0], una95 = g95[0], mejor = ga.reduce((a, b) => (b.dif < a.dif ? b : a)), grande = ga.at(-1);
+const c = (x) => (x > 0 ? '+' : '') + num(x * 100, 1);
+const dif = una.dif - mejor.dif;
+const solos = municipios.filter((m) => m.est.length === 1).length;
+---
+<Guia slug="competencia-entre-gasolineras" conDatos fuentes={[['Precios por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>En {num(solos)} municipios de España hay una sola gasolinera. Hoy esas gasolineras cobran el diésel {num(Math.abs(una.dif) * 100, 1)} céntimos por litro {una.dif > 0 ? 'por encima' : 'por debajo'} de la media de su provincia. El tramo más barato es el de los municipios con {mejor.nombre.toLowerCase().replace('de ', '')} gasolineras: entre unos y otros hay <strong>{num(dif * 100, 1)} céntimos por litro</strong>, {eur(dif * 50, 2)} en un depósito de 50 litros.</p>
+  <h2>Precio según cuántas gasolineras hay en el municipio</h2>
+  <p>Agrupamos los municipios por su número de gasolineras y comparamos cada una con la media de su provincia. Un número negativo significa que es más barata que su zona. Las cifras son céntimos por litro, y la diferencia local es la que hay entre la gasolinera más cara y la más barata del municipio en diésel.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Gasolineras</th><th class="n">Diésel</th><th class="n">Gasolina 95</th><th class="n">Diferencia local</th><th class="n">Municipios</th></tr></thead>
+    <tbody>{ga.map((x) => <tr><td>{x.nombre}</td><td class:list={['n', x.dif > 0 ? 'sube' : 'baja']}>{c(x.dif)}</td><td class="n">{c(g95.find((y) => y.a === x.a)?.dif ?? 0)}</td><td class="n">{x.reparto == null ? '—' : `${num(x.reparto * 100, 1)} cént.`}</td><td class="n">{num(x.municipios)}</td></tr>)}</tbody>
+  </table></div>
+  <h2>Qué se ve en la tabla</h2>
+  <ul>
+    <li><strong>Pasar de una gasolinera a dos ya se nota.</strong> Con una sola, el diésel está a {c(una.dif)} céntimos de la media de la provincia; con dos, a {c(ga[1].dif)}.</li>
+    <li>{grande.dif > mejor.dif ? <><strong>Más gasolineras no siempre es más barato.</strong> En los {num(grande.municipios)} municipios con más de 50, el diésel está a {c(grande.dif)} céntimos de su provincia, peor que en el tramo más barato. El dato oficial no explica por qué.</> : <><strong>Las ciudades más grandes son hoy las más baratas.</strong> En los {num(grande.municipios)} municipios con más de 50 gasolineras, el diésel está a {c(grande.dif)} céntimos de su provincia.</>}</li>
+    <li><strong>Con más gasolineras hay más donde elegir.</strong> La diferencia local es lo que puedes ganar o perder según dónde pares: {num((ga[1].reparto ?? 0) * 100, 1)} céntimos de media con dos gasolineras y {num((grande.reparto ?? 0) * 100, 1)} en las ciudades con más de 50.</li>
+  </ul>
+  <h2>Si vives en un pueblo con una sola gasolinera</h2>
+  <p>No hace falta ir expresamente a otro sitio. Lo que funciona es repostar cuando ya vas a la ciudad o al municipio grande más cercano por otro motivo, y llegar con el depósito a menos de la mitad para llenarlo. En la página de tu <a href="/gasolineras/">provincia</a> tienes el precio medio de cada municipio, y con la <a href="/guias/compensa-desviarse-para-repostar/">calculadora de desvío</a> puedes ver cuántos kilómetros de más aguanta el ahorro.</p>
+  <p>También hay otra cara: la gasolinera del pueblo vende menos litros y tiene que cubrir con ellos sus gastos fijos. Que cobre unos céntimos más no quiere decir que gane más.</p>
+  <h2>Si vives en una ciudad grande</h2>
+  <p>Aquí la media dice poco, porque entre la más barata y la más cara hay mucha distancia. No te fijes en si tu ciudad es cara o barata: mira la tabla de tu ciudad y quédate con dos o tres gasolineras baratas que te pillen de paso. En <a href="/guias/ciudades-gasolina-mas-barata/">la clasificación de ciudades</a> puedes ver cuáles tienen más diferencia.</p>
+  <h2>Límites del análisis</h2>
+  <p>Contamos las gasolineras de cada término municipal, pero la competencia no entiende de límites: un pueblo con una sola gasolinera a dos kilómetros de un polígono con cinco compite de verdad con ellas. Además, el tamaño del municipio va unido a otras cosas, como la distancia al depósito de carburante, el tipo de carretera o las marcas presentes. Los datos muestran que precio y número de gasolineras van juntos, pero no prueban que una cosa sea la única causa de la otra. Se recalcula cada día con los precios oficiales.</p>
+</Guia>

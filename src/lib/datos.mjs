@@ -187,6 +187,15 @@ const pubJson = json(`${D}/publicadas.json`, { municipios: {} });
 const publicadas = pubJson.municipios;
 export const retiradas = new Set(json(`${D}/retiradas.json`, []));
 
+// ---------- qué va al índice de Google ----------
+// AdSense rechazó el sitio dos veces por «contenido de poco valor»: ~560 páginas con la misma plantilla. Solo se indexan las
+// que tienen muchas gasolineras que comparar. Las demás siguen en línea (noindex, fuera del sitemap y sin código de anuncios).
+export const MIN_ESTACIONES_INDICE = 20;
+export const MIN_ESTACIONES_MARCA_INDICE = 100;
+export const municipioAlIndice = (m) => m.est.length >= MIN_ESTACIONES_INDICE && !m.retirada;
+export const carreteraAlIndice = (c) => c.conPrecio >= MIN_ESTACIONES_INDICE;
+export const marcaAlIndice = (m) => m.est.length >= MIN_ESTACIONES_MARCA_INDICE;
+
 export const municipios = [];
 for (const p of provincias) {
   const usados = new Set();

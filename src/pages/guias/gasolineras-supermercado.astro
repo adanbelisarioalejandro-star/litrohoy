@@ -1,0 +1,36 @@
+---
+import Guia from '../../components/Guia.astro';
+import { eur, num } from '../../lib/datos.mjs';
+import { porSuper, superFrenteResto, superGana } from '../../lib/comparas.mjs';
+const ga = porSuper('ga').sort((a, b) => a.dif - b.dif), g95 = porSuper('g95');
+const t = superFrenteResto('ga'), t95 = superFrenteResto('g95'), g = superGana('ga');
+const dif = t.sup.dif - t.resto.dif, dif95 = t95.sup.dif - t95.resto.dif;
+const frase = (x) => `${num(Math.abs(x) * 100, 1)} céntimos por litro ${x < 0 ? 'menos' : 'más'}`;
+const c = (x) => (x == null ? '—' : (x > 0 ? '+' : '') + num(x * 100, 1));
+const anual = Math.abs(dif) * 50 * 3 * 12;
+---
+<Guia slug="gasolineras-supermercado" conDatos fuentes={[['Precios y rótulos por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>Las gasolineras de supermercados e hipermercados cobran hoy el diésel de media <strong>{frase(dif)}</strong> que el resto, comparando cada una con su provincia. En gasolina 95 son {frase(dif95)}. Analizamos las {num(t.sup.n)} que venden diésel con el rótulo de una de las grandes cadenas.</p>
+  <h2>Qué cadena es más barata</h2>
+  <p>Las dos primeras columnas dicen cuántos céntimos por litro está cada cadena por encima (+) o por debajo (−) de la media de su provincia.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Cadena</th><th class="n">Diésel</th><th class="n">Gasolina 95</th><th class="n">Precio diésel</th><th class="n">Gasolineras</th></tr></thead>
+    <tbody>{ga.map((x) => <tr><td>{x.nombre}</td><td class:list={['n', x.dif > 0 ? 'sube' : 'baja']}>{c(x.dif)}</td><td class="n">{c(g95.find((y) => y.nombre === x.nombre)?.dif)}</td><td class="n">{eur(x.media)}</td><td class="n">{num(x.n)}</td></tr>)}</tbody>
+  </table></div>
+  <p>Fíjate en esas dos columnas más que en el precio medio. Algunas cadenas están concentradas en pocas zonas: Esclatoil y bonÀrea, por ejemplo, tienen casi todas sus gasolineras en Cataluña y alrededores, así que su precio medio depende mucho de cómo esté esa zona. Las cadenas con pocas gasolineras también se mueven más de un día a otro.</p>
+  <h2>¿Es la más barata del municipio?</h2>
+  <p>No siempre. Hay {num(g.n)} municipios con tres o más gasolineras en los que al menos una es de supermercado. En {num(g.gana)} de ellos ({num((g.gana / g.n) * 100, 0)} %) la más barata para el diésel es la del supermercado; en los otros {num(g.n - g.gana)} hay otra más barata en el mismo municipio. En la <a href="/guias/gasolineras-low-cost-vs-marcas/">comparación por marcas</a> puedes ver qué otras cadenas compiten por precio.</p>
+  <h2>Cuánto supone al año</h2>
+  <p>Con tres depósitos de 50 litros al mes, la diferencia media entre una gasolinera de supermercado y una que no lo es suma {eur(anual, 0)} al año. Ese ahorro desaparece si vas al supermercado solo para repostar y compras cosas que no necesitabas, o si te queda lejos: en ese caso usa la <a href="/guias/compensa-desviarse-para-repostar/">calculadora de desvío</a>.</p>
+  <h2>Vales y descuentos: cómo compararlos</h2>
+  <p>Varias cadenas devuelven parte del repostaje en un vale para la compra, o descuentan carburante según lo que gastes en la tienda. El precio oficial no recoge esas promociones, y cambian a menudo, así que no las incluimos en la tabla. Para saber si te salen a cuenta, pásalas a céntimos por litro:</p>
+  <ul>
+    <li>Un vale del 4 % en un litro a 1,50 € equivale a 6 céntimos por litro, pero solo si ibas a gastarlo en esa tienda de todas formas.</li>
+    <li>Un vale que caduca o exige una compra mínima vale menos de lo que pone.</li>
+    <li>Si para conseguirlo tienes que repostar en una gasolinera más cara, resta esa diferencia.</li>
+  </ul>
+  <h2>¿Es bueno su carburante?</h2>
+  <p>Tiene que cumplir las mismas especificaciones técnicas que el de cualquier otra gasolinera. Lo que cambia entre cadenas son los aditivos que cada una añade por su cuenta. Lo importante es elegir el tipo que admite tu coche, y eso lo indican las <a href="/guias/etiquetas-combustible-e5-e10-b7/">etiquetas E5, E10 y B7</a>.</p>
+  <h2>Cómo lo hemos calculado</h2>
+  <p>Identificamos cada cadena por el rótulo oficial de la gasolinera, y contamos Supeco con Carrefour porque es del mismo grupo. Si un supermercado tiene al lado una gasolinera con el rótulo de una petrolera, cuenta como petrolera. Solo mostramos cadenas con cinco o más gasolineras. Los precios son los del último día publicado.</p>
+</Guia>

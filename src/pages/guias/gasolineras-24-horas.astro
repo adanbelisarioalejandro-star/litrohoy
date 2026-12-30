@@ -1,0 +1,42 @@
+---
+import Guia from '../../components/Guia.astro';
+import { estaciones, provincias, eur, num } from '../../lib/datos.mjs';
+import { porHorario, abre24, cierraDomingo } from '../../lib/comparas.mjs';
+const [h24, resto] = porHorario('ga'), [h95, resto95] = porHorario('g95');
+const n24 = estaciones.filter((e) => abre24(e.h)).length, dom = estaciones.filter((e) => cierraDomingo(e.h)).length;
+const dif = h24.dif - resto.dif, dif95 = h95.dif - resto95.dif;
+const frase = (x) => `${num(Math.abs(x) * 100, 1)} céntimos por litro ${x < 0 ? 'menos' : 'más'}`;
+const c = (x) => (x > 0 ? '+' : '') + num(x * 100, 1);
+const provs = provincias.map((p) => ({ p, n: p.est.filter((e) => abre24(e.h)).length, t: p.est.length })).filter((x) => x.t >= 20).map((x) => ({ ...x, pc: (x.n / x.t) * 100 })).sort((a, b) => b.pc - a.pc);
+const pctTot = (n24 / estaciones.length) * 100;
+---
+<Guia slug="gasolineras-24-horas" conDatos fuentes={[['Precios y horarios por estación: Ministerio para la Transición Ecológica y el Reto Demográfico', 'https://geoportalgasolineras.es/']]}>
+  <p>Mucha gente da por hecho que una gasolinera abierta de madrugada cobra más. Los datos de hoy dicen que en diésel las que abren 24 horas cobran de media <strong>{frase(dif)}</strong> que las demás, y en gasolina 95, {frase(dif95)}. En España hay {num(n24)} gasolineras con horario de 24 horas todos los días: el {num(pctTot, 0)} % del total.</p>
+  <h2>Qué precio tienen las que no cierran</h2>
+  <p>Cada gasolinera se compara con la media de su propia provincia. Si comparásemos solo los precios medios, el resultado dependería de en qué provincias hay más gasolineras de 24 horas. Las dos primeras columnas son céntimos por litro por encima (+) o por debajo (−) de esa media.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Horario</th><th class="n">Diésel</th><th class="n">Gasolina 95</th><th class="n">Precio diésel</th><th class="n">Gasolineras</th></tr></thead>
+    <tbody>{[[h24, h95], [resto, resto95]].map(([a, b]) => <tr><td>{a.nombre}</td><td class:list={['n', a.dif > 0 ? 'sube' : 'baja']}>{c(a.dif)}</td><td class:list={['n', b.dif > 0 ? 'sube' : 'baja']}>{c(b.dif)}</td><td class="n">{eur(a.media)}</td><td class="n">{num(a.n)}</td></tr>)}</tbody>
+  </table></div>
+  <p>En un depósito de 50 litros, la diferencia en diésel son {eur(Math.abs(dif) * 50, 2)}.</p>
+  <h2>Por qué puede pasar</h2>
+  <p>El horario no abarata el carburante por sí solo. En el grupo de 24 horas entran muchas gasolineras automáticas, en las que pagas en el surtidor o en un cajero y que pueden abrir de noche sin turno de personal. Son las mismas que suelen competir por precio. En la <a href="/guias/gasolineras-low-cost-vs-marcas/">comparación por marcas</a> se ve qué cadenas están por debajo de su zona. Este análisis mide una coincidencia, no demuestra la causa: el dato oficial no dice si una gasolinera es automática.</p>
+  <h2>Dónde es más fácil encontrar una abierta de noche</h2>
+  <p>El reparto es desigual. Estas son las provincias con mayor y menor proporción de gasolineras de 24 horas, contando solo las que tienen al menos 20 estaciones:</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Provincia</th><th class="n">Abren 24 horas</th><th class="n">Total</th><th class="n">Proporción</th></tr></thead>
+    <tbody>{[...provs.slice(0, 7), ...provs.slice(-7)].map((x) => <tr><td><a href={x.p.url}>{x.p.nombre}</a></td><td class="n">{num(x.n)}</td><td class="n">{num(x.t)}</td><td class="n">{num(x.pc, 0)} %</td></tr>)}</tbody>
+  </table></div>
+  <p>Si viajas de noche por una de las provincias del final de la tabla, no apures la reserva.</p>
+  <h2>Ojo con los domingos</h2>
+  <p>Hay {num(dom)} gasolineras cuyo horario oficial no incluye el domingo. En un municipio con una sola gasolinera, eso te deja sin alternativa ese día. Los festivos no aparecen en el dato oficial, así que un festivo entre semana conviene llamar antes.</p>
+  <h2>Consejos para repostar de noche</h2>
+  <ul>
+    <li><strong>Lleva una tarjeta.</strong> De madrugada, muchas gasolineras solo cobran en el surtidor.</li>
+    <li><strong>Mira la retención.</strong> Al pagar antes de repostar, el banco puede bloquear durante un tiempo un importe mayor que el que gastas. Si vas justo de saldo, elige un importe fijo.</li>
+    <li><strong>Comprueba el horario.</strong> En el <a href="/buscador/">buscador</a> aparece el de cada gasolinera junto a su precio.</li>
+    <li><strong>Pide el recibo en el momento</strong> si lo necesitas para el trabajo: de noche puede no haber nadie que te lo saque después.</li>
+  </ul>
+  <h2>Cómo lo hemos calculado</h2>
+  <p>Contamos como 24 horas las gasolineras cuyo horario oficial es de lunes a domingo sin interrupción. El horario lo comunica cada gasolinera y puede estar desactualizado, sobre todo en vacaciones. Las tablas se recalculan con los precios de cada día, así que el resultado puede cambiar.</p>
+</Guia>

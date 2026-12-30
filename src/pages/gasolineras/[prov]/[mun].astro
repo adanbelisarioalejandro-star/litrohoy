@@ -10,7 +10,7 @@ import Anuncio from '../../../components/Anuncio.astro';
 import MasBaratas from '../../../components/MasBaratas.astro';
 import Mapa from '../../../components/Mapa.astro';
 import Analisis90 from '../../../components/Analisis90.astro';
-import { num, signo, municipiosPublicados, munPorId, provPorId, ccaaPorId, municipios, serieMunicipio, serieProvincia, ultimosDias,
+import { municipioAlIndice, num, signo, municipiosPublicados, munPorId, provPorId, ccaaPorId, municipios, serieMunicipio, serieProvincia, ultimosDias,
   variacion, eur, pct, comparar, tendencia, titulo, direccion, fechaLarga, FECHA, NOMBRE } from '../../../lib/datos.mjs';
 
 export function getStaticPaths() {
@@ -45,7 +45,7 @@ const jsonld = [{
   } })),
 }];
 ---
-<Base title={title} description={description} jsonld={jsonld} noindex={m.retirada}>
+<Base title={title} description={description} jsonld={jsonld} noindex={!municipioAlIndice(m)}>
   <Migas items={[...(c.uni ? [] : [[c.nombre, c.url]]), [p.nombre, p.url], [m.nombre, m.url]]} />
   <h1>Gasolineras en {m.nombre}: precio de la gasolina y el diésel hoy</h1>
   <MasBaratas stats={s} est={m.est} zona={m.nombre} />
